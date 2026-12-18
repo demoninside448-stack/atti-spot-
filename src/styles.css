@@ -65,3 +65,12 @@ a{color:inherit}.container{max-width:1180px;margin:0 auto;padding:0 16px}.muted{
 .databar{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;font-size:.85rem;margin:12px 0;color:var(--muted)}.databar.err{color:var(--text);border-color:#dc2626}
 .searchbar .clear{background:none;border:0;cursor:pointer;color:var(--muted);padding:8px;min-width:36px;min-height:36px;font-size:1rem}
 .badge.osm{color:var(--text)}
+
+/* Dish categories use the same theme tokens as the directory cards. */
+.dish-folder{display:flex;align-items:center;gap:12px;padding:16px;color:var(--text);text-decoration:none;min-height:100px}
+.dish-folder:hover,.dish-folder:focus-visible{border-color:var(--accent)}
+.dish-folder-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;background:var(--surface-2);border-radius:12px;font-size:1.8rem}
+.dish-folder-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.dish-folder-copy strong{font-size:1.05rem}
+.badge.dish-source{position:static;display:inline-block;margin-bottom:8px}
+@media(max-width:600px){.dish-folder{padding:12px;gap:8px}.dish-folder-icon{width:34px;height:34px;font-size:1.3rem}}

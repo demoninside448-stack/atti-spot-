@@ -20,11 +20,11 @@ const T = [ // key, name, categories (first = primary), diet, featured
   ['supermarket', 'Demo Supermarket', ['supermarket'], null, false],
   ['mall', 'Demo Shopping Centre', ['shopping-centre'], null, false],
 ];
-const D = [ // dish name, food category, business key, diet
+const D = [ // dish name, food category, business key, diet, optional dish section
   ['Chicken Biryani', 'Biryani', 'biryani', 'non-veg'], ['Masala Dosa', 'Dosa', 'south-indian', 'veg'],
   ['Veg Meals', 'Meals', 'south-indian', 'veg'], ['Meals', 'Meals', 'mess', 'both'],
-  ['Parotta & Salna', 'Parotta', 'mess', 'non-veg'], ['Chicken 65', 'Chicken', 'fastfood', 'non-veg'],
-  ['Egg Fried Rice', 'Chinese', 'chinese', 'non-veg'], ['Tea', 'Drinks', 'cafe', 'veg'],
+  ['Parotta & Salna', 'Parotta', 'mess', 'non-veg'], ['Chicken 65', 'Chicken', 'fastfood', 'non-veg', 'Side Dishes'],
+  ['Egg Fried Rice', 'Chinese', 'chinese', 'non-veg', 'Fried Rice'], ['Tea', 'Drinks', 'cafe', 'veg'],
   ['Coffee', 'Drinks', 'cafe', 'veg'], ['Fresh Juice', 'Drinks', 'juice', 'veg'], ['Veg Puff', 'Snacks', 'bakery', 'veg'],
 ];
 
@@ -34,6 +34,6 @@ export const demoBusinesses = locations.flatMap((L) => T.map(([key, name, cats, 
     lat: L.lat + r * Math.sin(a), lng: L.lng + r * Math.cos(a), diet, description: 'Demo record for layout testing. Not a real business.',
     verificationStatus: 'demo' });
 }));
-export const demoDishes = locations.flatMap((L) => D.map(([name, foodCategory, key, diet], i) => ({
-  id: `${L.id}-dish-${i}`, name, foodCategory, businessId: `${L.id}-${key}`, locationId: L.id, diet,
+export const demoDishes = locations.flatMap((L) => D.map(([name, foodCategory, key, diet, section = foodCategory], i) => ({
+  id: `${L.id}-dish-${i}`, name, foodCategory, section, businessId: `${L.id}-${key}`, locationId: L.id, diet,
   image: null, price: null, source: 'Demo' })));

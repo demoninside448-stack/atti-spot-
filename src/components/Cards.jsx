@@ -64,12 +64,14 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
   );
 }
 
-export function DishCard({ d }) {
+export function DishCard({ d, compact = false }) {
   const biz = useDirectory().getById(d.businessId);
+  const showPhoto = Boolean(d.image || d.images?.length || (!compact && d.source !== 'Manual'));
   return (
     <article className="card">
-      {(d.source !== 'Manual' || d.images?.length > 0) && <Photo item={d} icon="🍽️" />}
+      {showPhoto && <Photo item={d} icon="🍽️" />}
       <div className="card-b">
+        {!showPhoto && <span className={'dish-source badge ' + (d.source === 'Demo' ? 'demo' : 'unverified')}>{d.source === 'Demo' ? 'Demo' : 'Manually added'}</span>}
         <h3><Link to={'/business/' + d.businessId} state={{openMenu:true}}>{d.name}</Link></h3>
         <p className="small">{d.price ? '₹' + d.price : <span className="notv">Price not verified</span>}</p>
         <p className="muted small">{d.foodCategory}{d.diet ? ' · ' + dietText[d.diet] : ''}</p>
@@ -77,4 +79,17 @@ export function DishCard({ d }) {
       </div>
     </article>
   );
+}
+
+// One card per dish section, regardless of how many restaurants offer it.
+export function DishFolder({ group, to }) {
+  return <Link to={to} className="dish-folder card">
+    <span className="dish-folder-icon" aria-hidden="true">{group.icon}</span>
+    <span className="dish-folder-copy">
+      <strong>{group.label}</strong>
+      <span className="muted small">{group.realCount ? `${group.realCount} menu items · ${group.realPlaces} ${group.realPlaces === 1 ? 'place' : 'places'}` : 'No real menu items yet'}</span>
+      {group.demoCount > 0 && <span className="small notv">{group.demoCount} demo {group.demoCount === 1 ? 'item' : 'items'}</span>}
+    </span>
+    <span aria-hidden="true">›</span>
+  </Link>;
 }

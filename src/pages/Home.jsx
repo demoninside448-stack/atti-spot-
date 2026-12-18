@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
-import { featured, byCategories, hangoutHomeCategories, foodPageCategories, shoppingPageCategories } from '../directory/index.js';
-import { BusinessCard, DishCard } from '../components/Cards.jsx';
+import { featured, byCategories, hangoutHomeCategories, foodPageCategories, shoppingPageCategories, groupDishes } from '../directory/index.js';
+import { BusinessCard, DishFolder } from '../components/Cards.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 
 const cats = [['Biryani', '🍛'], ['South Indian', '🥞'], ['Fast Food', '🍔'], ['Cafes', '☕'], ['Bakery & Sweets', '🥐']];
@@ -38,10 +38,10 @@ export default function Home() {
       </section>
       <section className="container">
         <DataBanner />
-        <div className="cats">{cats.map(([c, i]) => <Link key={c} to="/food" className="cat"><span>{i}</span>{c}</Link>)}</div>
+        <div className="cats">{cats.map(([c, i]) => <Link key={c} to={c === "Biryani" ? "/food?dish=Biryani" : "/food?type=" + encodeURIComponent(c)} className="cat"><span>{i}</span>{c}</Link>)}</div>
         {nothing && <p className="empty">Nothing is listed for {location.name} yet.</p>}
         <Row title={`Featured Restaurants in ${location.name}`} to="/restaurants" items={featured(list, ['restaurant', 'south-indian', 'biryani', 'meals-mess', 'chinese', 'fast-food'], 4)} render={card} />
-        <Row title="Popular Dishes" to="/food" items={dir.dishes.slice(0, 4)} render={(d) => <DishCard key={d.id} d={d} />} />
+        <Row title="Browse Dishes" to="/food" items={groupDishes(dir.dishes).slice(0, 4)} render={(g) => <DishFolder key={g.label} group={g} to={"/food?dish=" + encodeURIComponent(g.label)} />} />
         <Row title="Popular Cafes" to="/hangout" items={featured(list, ['cafe'], 4)} render={card} />
         <Row title="Shops & Supermarkets" to="/shopping" items={featured(list, shoppingPageCategories, 4)} render={card} />
         <Row title="Nearby Hangout Spots" to="/hangout" items={featured(list, hangoutHomeCategories, 4)} render={card} />

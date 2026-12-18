@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { byCategories, matches, dietOk, categoryLabels, restaurantFilters, restaurantPageCategories, hangoutTabs, hangoutPageCategories,
-  shoppingFilters, shoppingPageCategories, foodChips, foodPageCategories } from '../directory/index.js';
-import { SearchBar, Chips, Empty, BusinessCard, DishCard } from '../components/Cards.jsx';
+  shoppingFilters, shoppingPageCategories, foodChips, foodPageCategories, groupDishes, sectionOf } from '../directory/index.js';
+import { SearchBar, Chips, Empty, BusinessCard, DishCard, DishFolder } from '../components/Cards.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 
 const textOf = (b) => [b.name, categoryLabels(b).join(' '), b.address, b.locality, b.cuisine].join(' ');
@@ -30,20 +30,49 @@ export function Restaurants() {
 
 export function Food() {
   const { location } = useAppLocation(); const dir = useDirectory();
-  const [q, setQ] = useState(''); const [chip, setChip] = useState('All'); const [diet, setDiet] = useState('All');
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') || ''; const requested = params.get('type');
+  const chip = Object.hasOwn(foodChips, requested) ? requested : 'All';
+  const diet = ['Veg', 'Non-Veg'].includes(params.get('diet')) ? params.get('diet') : 'All';
+  const folder = params.get('dish') || '';
+  const update = (changes, replace = false) => {
+    const next = new URLSearchParams(params);
+    for (const [key,value] of Object.entries(changes)) {
+      if (value && value !== 'All') next.set(key, value); else next.delete(key);
+    }
+    setParams(next, { replace });
+  };
+  const folderLink = (label) => {
+    const next = new URLSearchParams(params);
+    if (label) next.set('dish', label); else next.delete('dish');
+    return '/food' + (next.size ? '?' + next.toString() : '');
+  };
   const cats = chip === 'All' ? foodPageCategories : foodChips[chip].cats;
-  const places = byCategories(dir.businesses, cats).filter((b) => matches(q, textOf(b)) && dietOk(b, diet));
-  const dishes = dir.dishes.filter((d) => matches(q, d.name, d.foodCategory) && (chip === 'All' || foodChips[chip].dishes.includes(d.foodCategory)) && (diet === 'All' || dietOk(d, diet)));
+  const dishes = dir.dishes.filter(d => matches(q, d.name, d.foodCategory, sectionOf(d), dir.getById(d.businessId)?.name)
+    && (chip === 'All' || foodChips[chip].dishes.includes(d.foodCategory))
+    && dietOk(d, diet));
+  const groups = groupDishes(dishes);
+  const selected = groups.find(g => g.label === folder);
+  const ids = new Set((selected?.items || []).map(d => d.businessId));
+  const places = folder ? dir.businesses.filter(b => ids.has(b.id))
+    : byCategories(dir.businesses, cats).filter(b => matches(q, textOf(b)) && dietOk(b, diet));
   return (
     <section className="container page">
       <h1>Food in {location.name}</h1>
       <DataBanner />
-      <SearchBar label="food" value={q} onChange={setQ} placeholder="Search food places or dishes..." />
-      <Chips options={Object.keys(foodChips)} value={chip} onChange={setChip} />
-      <Chips options={['Veg', 'Non-Veg']} value={diet} onChange={setDiet} />
-      {dishes.length > 0 && <><h2>Dishes</h2><div className="grid">{dishes.map((d) => <DishCard key={d.id} d={d} />)}</div></>}
-      {dir.status === 'ok' && !dir.dishes.length && <p className="small muted">Dish and menu data is not available from the data source, so no dishes or prices are shown.</p>}
-      <h2>Food places</h2>
+      <SearchBar label="food" value={q} onChange={v => update({q:v}, true)} placeholder="Search food places or dishes..." />
+      <Chips options={Object.keys(foodChips)} value={chip} onChange={v => update({type:v,dish:''})} />
+      <Chips options={['Veg', 'Non-Veg']} value={diet} onChange={v => update({diet:v})} />
+      {folder ? <>
+        <div className="sec-h"><h2>{folder}</h2><Link to={folderLink('')}>← All dish categories</Link></div>
+        {selected ? <div className="grid">{selected.items.map(d => <DishCard key={d.id} d={d} compact />)}</div>
+          : <Empty text={dir.status === 'loading' ? 'Loading dishes…' : `No ${folder} matches in ${location.name}. Try changing the filters.`} />}
+      </> : <>
+        <h2>Dishes by category</h2>
+        {groups.length ? <div className="grid">{groups.map(g => <DishFolder key={g.label} group={g} to={folderLink(g.label)} />)}</div>
+          : <Empty text={dir.status === 'loading' ? 'Loading dishes…' : 'No dishes match the selected filters.'} />}
+      </>}
+      <h2>{folder ? `Places serving ${folder}` : 'Food places'}</h2>
       <Results list={places} loading={dir.status === 'loading'} emptyText={`No food places match in ${location.name}.`} />
     </section>
   );

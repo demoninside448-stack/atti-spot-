@@ -54,7 +54,7 @@ export const hangoutHomeCategories = ['gaming', 'park', 'theatre'];
 export const shoppingFilters = { Supermarkets: ['supermarket'], Grocery: ['grocery'], Clothes: ['clothing'], Mobile: ['mobile-shop'], Electronics: ['electronics'], Hardware: ['hardware'], 'Shopping Centres': ['shopping-centre'] };
 export const shoppingPageCategories = Object.values(shoppingFilters).flat();
 export const foodChips = {
-  Biryani: { cats: ['biryani'], dishes: ['Biryani', 'Chicken'] }, 'South Indian': { cats: ['south-indian'], dishes: ['Dosa', 'Parotta', 'Lappa', 'South Indian'] },
+  Biryani: { cats: ['biryani'], dishes: ['Biryani'] }, 'South Indian': { cats: ['south-indian'], dishes: ['Dosa', 'Parotta', 'Lappa', 'South Indian'] },
   Meals: { cats: ['meals-mess'], dishes: ['Meals', 'Parotta'] }, Chinese: { cats: ['chinese'], dishes: ['Chinese'] },
   'Fast Food': { cats: ['fast-food'], dishes: ['Chicken', 'Snacks'] }, Cafes: { cats: ['cafe'], dishes: ['Drinks'] },
   'Bakery & Sweets': { cats: ['bakery', 'sweets'], dishes: ['Snacks'] }, 'Juice & Ice Cream': { cats: ['juice', 'ice-cream'], dishes: ['Drinks'] } };
