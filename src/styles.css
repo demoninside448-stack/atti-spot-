@@ -132,3 +132,32 @@ a{color:inherit}.container{max-width:1180px;margin:0 auto;padding:0 16px}.muted{
   .map-controls{padding:10px 12px 7px}
   .map-hint{margin:7px 0 3px}
 }
+
+/* Atti Spot reference-inspired page palettes; route and category themes remain independent of OS appearance. */
+:root[data-page=home]:not([data-cat]){--bg:#FFF9E8;--surface:#FFFEF8;--surface-2:#F8E8CF;--text:#00312E;--muted:#53665D;--border:#E4D3B9;--accent:#B94312;--accent-ink:#FFFFFF;--accent-2:#EF5B25}
+:root[data-theme=dark][data-page=home]:not([data-cat]){--bg:#142B29;--surface:#203B37;--surface-2:#30443B;--text:#FFF9E8;--muted:#D5C9B4;--border:#486057;--accent:#FF8C50;--accent-ink:#172820;--accent-2:#F5C47A}
+:root[data-page=food]:not([data-cat]){--bg:#F1E9DC;--surface:#FFF9E8;--surface-2:#E8DCC9;--text:#00312E;--muted:#52645D;--border:#D8CBB6;--accent:#A83B0A;--accent-ink:#FFFFFF;--accent-2:#FD6A1D}
+:root[data-theme=dark][data-page=food]:not([data-cat]){--bg:#00312E;--surface:#10433E;--surface-2:#19534B;--text:#F1E9DC;--muted:#C5D8CA;--border:#32645A;--accent:#FF934D;--accent-ink:#002D29;--accent-2:#F1E9DC}
+:root[data-page=shopping]:not([data-cat]){--bg:#F2E9DA;--surface:#FFFAF1;--surface-2:#E1E8D8;--text:#2C483A;--muted:#526B5B;--border:#CCD5C5;--accent:#2C483A;--accent-ink:#FFFFFF;--accent-2:#FC804D}
+:root[data-theme=dark][data-page=shopping]:not([data-cat]){--bg:#192F25;--surface:#263F32;--surface-2:#345344;--text:#F2E9DA;--muted:#C5D6C7;--border:#4C6856;--accent:#B5D6AE;--accent-ink:#192F25;--accent-2:#FC804D}
+:root[data-page=hangout]:not([data-cat]){--bg:#F2E9DA;--surface:#FFFAF2;--surface-2:#E0E8DB;--text:#2C483A;--muted:#53695A;--border:#CCD7C8;--accent:#365A45;--accent-ink:#FFFFFF;--accent-2:#FC804D}
+:root[data-theme=dark][data-page=hangout]:not([data-cat]){--bg:#20372B;--surface:#2C483A;--surface-2:#395A49;--text:#F2E9DA;--muted:#D1DFCE;--border:#557462;--accent:#FC986D;--accent-ink:#20372B;--accent-2:#B9D8B1}
+:root[data-page=map]:not([data-cat]){--bg:#F1E9DC;--surface:#FFFCF6;--surface-2:#E0EAE3;--text:#00312E;--muted:#50655E;--border:#CBD9D0;--accent:#00635B;--accent-ink:#FFFFFF;--accent-2:#EF5B25}
+:root[data-theme=dark][data-page=map]:not([data-cat]){--bg:#112D2C;--surface:#1C3B39;--surface-2:#284C47;--text:#F1E9DC;--muted:#C3D5CD;--border:#41645D;--accent:#8FE0CE;--accent-ink:#112D2C;--accent-2:#FF985D}
+:root[data-page=search]:not([data-cat]){--bg:#F6F1E8;--surface:#FFFFFF;--surface-2:#E9E3F1;--text:#302548;--muted:#665D75;--border:#D9D0E5;--accent:#60418B;--accent-ink:#FFFFFF;--accent-2:#A77BD4}
+:root[data-theme=dark][data-page=search]:not([data-cat]){--bg:#20182E;--surface:#2D2340;--surface-2:#3D3053;--text:#F5EDFF;--muted:#CFC0E2;--border:#57466F;--accent:#D2B5FF;--accent-ink:#20182E;--accent-2:#B6A0F0}
+:root[data-cat=gaming]{--bg:#F3EEFF;--surface:#FFFFFF;--surface-2:#E7DFFF;--text:#230F88;--muted:#5D477C;--border:#D2C3F1;--accent:#600DB5;--accent-ink:#FFFFFF;--accent-2:#A000A0}
+:root[data-theme=dark][data-cat=gaming]{--bg:#0E0230;--surface:#1B1040;--surface-2:#2F185A;--text:#F6F1FF;--muted:#C9B9E8;--border:#6346A0;--accent:#DEFF00;--accent-ink:#0E0230;--accent-2:#FF72EE}
+:root[data-cat=theatre]{--bg:#F5E8D8;--surface:#FFF8ED;--surface-2:#EAD2B8;--text:#650E20;--muted:#76515A;--border:#D8BBA8;--accent:#650E20;--accent-ink:#FFFFFF;--accent-2:#A34B31}
+:root[data-theme=dark][data-cat=theatre]{--bg:#350812;--surface:#4B101E;--surface-2:#650E20;--text:#F9E5C8;--muted:#E3C9AB;--border:#8B4350;--accent:#E3C9AB;--accent-ink:#350812;--accent-2:#FF9A80}
+:root[data-cat=cafe]{--bg:#FBF3E6;--surface:#FFFAF1;--surface-2:#F0DFC8;--text:#3B2417;--muted:#76553D;--border:#E1C9AA;--accent:#855027;--accent-ink:#FFFFFF;--accent-2:#C47835}
+:root[data-theme=dark][data-cat=cafe]{--bg:#24170F;--surface:#342217;--surface-2:#493122;--text:#F3E6D3;--muted:#D5B99C;--border:#64452E;--accent:#E8A05A;--accent-ink:#24170F;--accent-2:#F1D2A7}
+:root[data-cat=parks]{--bg:#F1F5E8;--surface:#FCFFF7;--surface-2:#E0EBCF;--text:#244332;--muted:#526D58;--border:#C9DAB8;--accent:#306342;--accent-ink:#FFFFFF;--accent-2:#739B38}
+:root[data-theme=dark][data-cat=parks]{--bg:#14291C;--surface:#203C2B;--surface-2:#2C5037;--text:#EAF5DE;--muted:#BBD5B9;--border:#456A4D;--accent:#A9D88A;--accent-ink:#14291C;--accent-2:#D3E88C}
+/* Keep the brand recognisable while page accents change. */
+.logo b{color:#B94312}:root[data-theme=dark] .logo b{color:#FF985D}
+.hero{background:linear-gradient(125deg,var(--surface-2),var(--bg))}
+.page>h1{border-left:5px solid var(--accent);padding-left:12px}
+:root[data-cat=gaming][data-theme=dark] .card:hover{box-shadow:0 0 18px #a855f74d}
+:root[data-theme=dark] .footer .muted{color:var(--muted)}
+:root[data-page=map] .place-popup .popup-details{background:#00635B}
