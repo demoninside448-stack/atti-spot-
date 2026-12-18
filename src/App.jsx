@@ -12,6 +12,8 @@ import { About, Contact, NotFound } from './pages/Static.jsx';
 export default function App() {
   const { pathname } = useLocation();
   useEffect(() => {
+    const page = pathname.split('/')[1] || 'home';
+    document.documentElement.dataset.page = page === 'restaurants' ? 'food' : ['home','food','shopping','hangout','map','search'].includes(page) ? page : 'home';
     window.scrollTo(0, 0); // braces: the effect must return undefined or a cleanup function, never scrollTo's result
   }, [pathname]);
   return (
