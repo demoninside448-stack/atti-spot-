@@ -3,7 +3,7 @@
 export function normalizeBusiness(r) {
   const cats = r.categories || [r.primaryCategory, ...(r.categoryTags || [])];
   return {
-    id: r.id, source: r.source || 'Manual', sourceId: r.sourceId ?? null, name: r.name,
+    id: r.id, source: r.source || 'Manual', sourceId: r.sourceId ?? null, sourceUrl: r.sourceUrl ?? null, name: r.name,
     primaryCategory: cats[0], categoryTags: cats.slice(1), categories: cats, locationId: r.locationId,
     address: r.address ?? null, locality: r.locality || '', lat: r.lat, lng: r.lng,
     phone: r.phone ?? null, alternatePhone: r.alternatePhone ?? null, mapsUrl: r.mapsUrl ?? null, website: r.website ?? null, openingHours: r.openingHours ?? null,

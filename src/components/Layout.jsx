@@ -31,7 +31,7 @@ export default function Layout({ children }) {
       <main>{children}</main>
       <footer className="footer">
         <div className="container foot-in">
-          <div><b>{BRAND.name}</b><p>{BRAND.tagline}</p><p className="muted">Sample listings are marked Demo. Check each listing for its source.</p></div>
+          <div><b>{BRAND.name}</b><p>{BRAND.tagline}</p><p className="muted">Sample listings are marked Demo. Check each listing for its source.</p><p className="small muted">Map data © OpenStreetMap contributors. Restaurant data from <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">IndiaRestros</a> where labelled.</p></div>
           <div className="foot-links">
             <Link to="/about">About Us</Link><Link to="/contact">Contact Us</Link>
             <Link to="/map">Map</Link><Link to="/restaurants">Restaurants</Link>

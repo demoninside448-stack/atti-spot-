@@ -2,18 +2,17 @@ import { useDirectory } from '../DirectoryContext.jsx';
 import { useAppLocation } from '../LocationContext.jsx';
 
 export default function DataBanner() {
-  const { location } = useAppLocation();
-  const d = useDirectory();
-  if (d.status === 'loading') return <p className="databar" role="status">Loading places for {location.name} from OpenStreetMap...</p>;
-  if (d.status === 'error') return (
-    <p className="databar err" role="alert">Live map data is unavailable. Manual listings remain visible. Sample places are marked Demo.{' '}
-      <button className="chip" onClick={d.retry}>Retry</button></p>);
-  const when = d.fetchedAt ? new Date(d.fetchedAt).toLocaleDateString() : '';
-  return (
-    <p className="databar" role="status">
-      {d.usingDemo ? 'No OpenStreetMap places were found, so demo records are shown. ' : ''}
-      Places come from OpenStreetMap contributors within about {d.radiusKm} km of the centre of {location.name}{when ? ` (fetched ${when})` : ''}.
-      Coverage is incomplete{d.capped ? `, and only the first ${d.max} results are shown` : ''}. Details are not verified by Atti Spot.
-    </p>
-  );
+  const { location } = useAppLocation(); const d=useDirectory();
+  const waiting=d.osmStatus==='loading' || d.foodStatus==='loading';
+  const error=d.osmStatus==='error'||d.foodStatus==='error';
+  return <div className={'databar'+(d.status==='error'?' err':'')} role="status">
+    {d.foodStatus==='ok' && <span>Food listings from <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">IndiaRestros</a> ({d.foodCount} source records{d.foodCapped?', limited results':''}). </span>}
+    {d.osmStatus==='ok' && <span>Other map data from OpenStreetMap contributors. </span>}
+    {waiting && <span>Loading additional places in {location.name}… </span>}
+    {d.osmStatus==='error' && <span>OpenStreetMap data unavailable. </span>}
+    {d.foodStatus==='error' && <span>Restaurant data unavailable. </span>}
+    {d.usingDemo && <span>Sample places are marked Demo. </span>}
+    <span>Manual listings remain visible. Details may be out of date.</span>
+    {error && <button className="chip" onClick={d.retry}>Retry</button>}
+  </div>;
 }

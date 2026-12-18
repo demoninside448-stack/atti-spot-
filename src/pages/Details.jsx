@@ -12,7 +12,7 @@ export default function Details() {
   const { id } = useParams(); const route = useLocation();
   const [tab, setTab] = useState(route.state?.openMenu ? 'Menu' : 'Overview');
   const b = dir.getById(id);
-  if (!b) return dir.status === 'loading' ? <section className="container page"><p className="empty">Loading...</p></section> : <NotFound />;
+  if (!b) return (dir.status === 'loading' || (id?.startsWith('ir-') && dir.foodStatus === 'loading')) ? <section className="container page"><p className="empty">Loading...</p></section> : <NotFound />;
   const menu = dishesFor(b.source === 'Manual' ? manualDishes : dir.dishes, b.id);
   const sections = new Map();
   for (const dish of menu) {
@@ -42,6 +42,7 @@ export default function Details() {
       {b.mapsUrl?.startsWith('https://maps.app.goo.gl/') && (
         <a className="btn" target="_blank" rel="noopener noreferrer" href={b.mapsUrl}>Open in Google Maps</a>
       )}
+      {b.source === 'IndiaRestros' && b.sourceUrl && <p><a href={b.sourceUrl} target="_blank" rel="noopener noreferrer">Restaurant data: IndiaRestros</a> · <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">Data sources and licences</a></p>}
       <p><a target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/?mlat=${b.lat}&mlon=${b.lng}#map=18/${b.lat}/${b.lng}`}>View location on OpenStreetMap</a></p>
       <div className="tabs" role="tablist">
         {['Overview', 'Menu', 'Photos'].map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}

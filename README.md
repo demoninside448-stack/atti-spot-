@@ -12,3 +12,6 @@ Every page reads the same list through useDirectory(); map markers, cards, searc
 
 ## Limits
 OpenStreetMap coverage is incomplete and unverified. Menus, dish prices, ratings and photos are not provided by OSM, so they are never shown unless entered manually.
+
+### Attur restaurant discovery
+Attur uses IndiaRestros' public, keyless read API (https://indiarestros.com/api/docs) for live basic restaurant records within 5 km, up to 150 source results. The site links each record to its provider page and credits open data sources. For manual menu updates, add a record using the same `ir-IRR-...` id or update the existing manually maintained record in `src/directory/manualData.js`. Manual records take priority, nearby duplicate names are suppressed, and manually supplied dishes stay in the shared category folders. No restaurant prices, ratings, photos or contacts are imported by this integration. Data is cached in memory for five minutes. Demo records only appear if live discovery is unavailable or no real listings exist.

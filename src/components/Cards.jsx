@@ -5,7 +5,7 @@ import { useDirectory } from '../DirectoryContext.jsx';
 
 // Label comes from source + verification (text, not colour alone).
 const badgeFor = (b) => b.verificationStatus === 'verified' ? ['verified', 'Verified'] : b.source === 'Demo' ? ['demo', 'Demo']
-  : b.source === 'OpenStreetMap' ? ['osm', 'OpenStreetMap'] : ['unverified', 'Manually added'];
+  : b.source === 'OpenStreetMap' ? ['osm', 'OpenStreetMap'] : b.source === 'IndiaRestros' ? ['osm', 'IndiaRestros'] : ['unverified', 'Manually added'];
 export const StatusBadge = ({ b }) => { const [cls, text] = badgeFor(b); return <span className={'badge ' + cls}>{text}</span>; };
 
 export function Photo({ item, className = '', icon }) {
@@ -58,6 +58,8 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
         <p className="muted">{label}{b.diet ? ' · ' + dietText[b.diet] : ''}</p>
         <p className="muted small">{b.locality || b.address || ''}</p>
         {!verified && <p className="small notv">Details not verified</p>}
+        {b.source === 'IndiaRestros' && b.description && <p className="muted small">{b.description}</p>}
+        {b.source === 'IndiaRestros' && b.sourceUrl && <a className="small source-link" href={b.sourceUrl} target="_blank" rel="noopener noreferrer">Restaurant data: IndiaRestros</a>}
         {onShowOnMap && <button className="chip" onClick={onShowOnMap}>📍 Show on map</button>}
       </div>
     </article>

@@ -3,6 +3,7 @@ import { useAppLocation } from './LocationContext.jsx';
 import { demoBusinesses, demoDishes } from './directory/demoData.js';
 import { manualBusinesses, manualDishes } from './directory/manualData.js';
 import { readCache, loadLocation, RADIUS_M, MAX } from './directory/osm.js';
+import { loadRestaurants, mergePlaces } from './directory/indiaRestros.js';
 import { dedupe, byLocation, byId } from './directory/index.js';
 
 const Ctx = createContext(null);
@@ -10,6 +11,8 @@ export function DirectoryProvider({ children }) {
   const { location } = useAppLocation();
   const [live, setLive] = useState({}); // locationId -> { items, fetchedAt, capped }
   const [state, setState] = useState({ status: 'loading', error: '' });
+  const [restaurantLive, setRestaurantLive] = useState({});
+  const [restaurantState, setRestaurantState] = useState({id:null,status:'loading'});
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -23,19 +26,37 @@ export function DirectoryProvider({ children }) {
     return () => { cancelled = true; };
   }, [location, attempt]);
 
+  useEffect(() => {
+    if (location.id !== 'attur') return;
+    let cancelled=false;
+    setRestaurantState({id:location.id,status:'loading'});
+    loadRestaurants(location,{force:attempt>0})
+      .then(result => {if(!cancelled){setRestaurantLive(prev=>({...prev,[location.id]:result}));setRestaurantState({id:location.id,status:'ok'});}})
+      .catch(() => {if(!cancelled)setRestaurantState({id:location.id,status:'error'});});
+    return ()=>{cancelled=true;};
+  },[location,attempt]);
+
   const retry = useCallback(() => setAttempt((a) => a + 1), []);
   const value = useMemo(() => {
     const here = live[location.id];
-    const status = here ? 'ok' : state.status === 'error' ? 'error' : 'loading';
+    const restaurants = restaurantLive[location.id];
+    const osmStatus = here ? 'ok' : state.status === 'error' ? 'error' : 'loading';
+    const foodStatus = location.id !== 'attur' ? 'disabled' : restaurants ? 'ok' : restaurantState.id === location.id ? restaurantState.status : 'loading';
     const manual = byLocation(manualBusinesses, location.id);
-    const usingDemo = status === 'error' || (status === 'ok' && !here.items.length && !manual.length);
-    const businesses = dedupe([...manual, ...(here?.items || []), ...(usingDemo ? byLocation(demoBusinesses, location.id) : [])]);
+    const real = mergePlaces(manual, here?.items || [], restaurants?.items || []);
+    const hasLive = Boolean(here || restaurants);
+    const waiting = osmStatus === 'loading' || foodStatus === 'loading';
+    const status = hasLive ? 'ok' : waiting ? 'loading' : 'error';
+    const usingDemo = status === 'error' || (!waiting && !real.length);
+    const businesses = dedupe([...real, ...(usingDemo ? byLocation(demoBusinesses, location.id) : [])]);
     const ids = new Set(businesses.map((b) => b.id));
     const dishes = [...manualDishes, ...demoDishes].filter((d) => ids.has(d.businessId));
-    const everything = dedupe([...manualBusinesses, ...Object.values(live).flatMap((l) => l.items), ...demoBusinesses]);
+    const everything = dedupe([...manualBusinesses, ...Object.values(live).flatMap(l=>l.items),
+      ...Object.values(restaurantLive).flatMap(l=>l.items), ...demoBusinesses]);
     return { status, error: state.error, retry, usingDemo, businesses, dishes, getById: (id) => byId(everything, id),
-      fetchedAt: here?.fetchedAt || null, capped: !!here?.capped, radiusKm: RADIUS_M / 1000, max: MAX };
-  }, [live, state, location.id, retry]);
+      osmStatus, foodStatus, foodCount:restaurants?.items.length || 0, foodCapped:restaurants?.capped || false,
+      fetchedAt: here?.fetchedAt || restaurants?.fetchedAt || null, capped: !!here?.capped, radiusKm: RADIUS_M / 1000, max: MAX };
+  }, [live, state, restaurantLive, restaurantState, location.id, retry]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 export const useDirectory = () => { const v = useContext(Ctx); if (!v) throw new Error('useDirectory must be used inside DirectoryProvider'); return v; };
