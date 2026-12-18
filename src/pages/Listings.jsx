@@ -8,7 +8,7 @@ import { SearchBar, Chips, Empty, BusinessCard, DishCard } from '../components/C
 import DataBanner from '../components/DataBanner.jsx';
 
 const textOf = (b) => [b.name, categoryLabels(b).join(' '), b.address, b.locality, b.cuisine].join(' ');
-const Results = ({ list, loading, emptyText }) => loading ? <p className="empty">Loading...</p>
+const Results = ({ list, loading, emptyText }) => loading && !list.length ? <p className="empty">Loading...</p>
   : list.length ? <div className="grid">{list.map((b) => <BusinessCard key={b.id} b={b} />)}</div> : <Empty text={emptyText} />;
 
 export function Restaurants() {

@@ -28,6 +28,9 @@ export default function Details() {
         <div><b>Opening hours</b><br />{b.openingHours || nv}</div>
         <div><b>Website</b><br />{safeSite ? <a href={safeSite} target="_blank" rel="noopener noreferrer">{safeSite}</a> : nv}</div>
       </div>
+      {b.mapsUrl?.startsWith('https://maps.app.goo.gl/') && (
+        <a className="btn" target="_blank" rel="noopener noreferrer" href={b.mapsUrl}>Open in Google Maps</a>
+      )}
       <p><a target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/?mlat=${b.lat}&mlon=${b.lng}#map=18/${b.lat}/${b.lng}`}>View location on OpenStreetMap</a></p>
       <div className="tabs" role="tablist">
         {['Overview', 'Menu', 'Photos'].map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}

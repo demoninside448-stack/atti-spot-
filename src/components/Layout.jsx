@@ -31,7 +31,7 @@ export default function Layout({ children }) {
       <main>{children}</main>
       <footer className="footer">
         <div className="container foot-in">
-          <div><b>{BRAND.name}</b><p>{BRAND.tagline}</p><p className="muted">Early demo. Listings are sample data, not verified businesses.</p></div>
+          <div><b>{BRAND.name}</b><p>{BRAND.tagline}</p><p className="muted">Sample listings are marked Demo. Check each listing for its source.</p></div>
           <div className="foot-links">
             <Link to="/about">About Us</Link><Link to="/contact">Contact Us</Link>
             <Link to="/map">Map</Link><Link to="/restaurants">Restaurants</Link>

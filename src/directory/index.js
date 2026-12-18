@@ -3,7 +3,7 @@ import { catsOf, categoryLabels } from './categories.js';
 export { locations } from './locations.js';
 export * from './categories.js';
 
-const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const norm = (s) => String(s || '').toLowerCase().replace(/[-‐‑–]/g, ' ').replace(/\s+/g, ' ').trim();
 export const matches = (q, ...fields) => norm(fields.join(' ')).includes(norm(q));
 export const dedupe = (list) => [...new Map(list.map((b) => [b.id, b])).values()];
 export const byLocation = (list, loc) => list.filter((b) => b.locationId === loc);

@@ -64,7 +64,7 @@ export default function MapPage() {
         {geo.message && <p className="small" role="status">{geo.message}</p>}
         {tileErr && <p className="small errtxt" role="alert">Map tiles could not be loaded. Check your internet connection.</p>}
         {dir.status !== 'loading' && <p className="small muted">{list.length} place{list.length === 1 ? '' : 's'} shown.</p>}
-        {dir.status === 'loading' ? <p className="empty">Loading...</p>
+        {dir.status === 'loading' && !list.length ? <p className="empty">Loading...</p>
           : list.length ? list.map((b) => <BusinessCard key={b.id} b={b} selected={b.id === sel} onShowOnMap={() => show(b)} />) : <Empty text={`No places match in ${location.name}.`} />}
       </aside>
       <div className="map" ref={el} role="region" aria-label={`Map of ${location.name}`} />
