@@ -3,6 +3,7 @@ import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { searchBusinesses, searchDishes } from '../directory/index.js';
 import { SearchBar, Empty, BusinessCard, DishCard } from '../components/Cards.jsx';
+import PageHero from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 
 export default function Search() {
@@ -12,7 +13,7 @@ export default function Search() {
   const bs = searchBusinesses(dir.businesses, q); const ds = searchDishes(dir.dishes, dir.businesses, q);
   return (
     <section className="container page">
-      <h1>Search {location.name}</h1>
+      <PageHero kind="search" title={`Search ${location.name}`} description="Find a place, category or dish."/>
       <DataBanner />
       <SearchBar label="all" value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder="Business name, category, shop, cafe, gaming zone..." />
       {!has && <p className="empty">Type a business name or a category such as supermarket, cafe or gaming zone. Results are limited to {location.name}.</p>}

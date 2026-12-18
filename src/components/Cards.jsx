@@ -15,7 +15,7 @@ export function Photo({ item, className = '', icon }) {
   return (
     <div className={'photo ' + className}>
       {src && !bad ? <img src={src} alt={item.name} loading="lazy" onError={() => setBad(true)} />
-        : <div className="ph" role="img" aria-label={item.name + ' (no photo yet)'}>{fallback}</div>}
+        : <div className="ph" role="img" aria-label={item.name + ' (no photo yet)'}><span>{fallback}</span><small>No photo yet</small></div>}
       <StatusBadge b={item} />
     </div>
   );
@@ -51,7 +51,7 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
   const label = categoryLabels(b).join(' · ');
   const verified = b.verificationStatus === 'verified';
   return (
-    <article className={'card' + (selected ? ' sel' : '')}>
+    <article className={'card business-card' + (selected ? ' sel' : '')} data-category={b.primaryCategory}>
       <Photo item={b} />
       <div className="card-b">
         <h3><Link to={'/business/' + b.id}>{b.name}</Link></h3>
@@ -70,7 +70,7 @@ export function DishCard({ d, compact = false }) {
   const biz = useDirectory().getById(d.businessId);
   const showPhoto = Boolean(d.image || d.images?.length || (!compact && d.source !== 'Manual'));
   return (
-    <article className="card">
+    <article className="card dish-card">
       {showPhoto && <Photo item={d} icon="🍽️" />}
       <div className="card-b">
         {!showPhoto && <span className={'dish-source badge ' + (d.source === 'Demo' ? 'demo' : 'unverified')}>{d.source === 'Demo' ? 'Demo' : 'Manually added'}</span>}

@@ -8,3 +8,5 @@ import { ThemeProvider } from './ThemeContext.jsx';
 import './styles.css';
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><HashRouter><ThemeProvider><LocationProvider><DirectoryProvider><App /></DirectoryProvider></LocationProvider></ThemeProvider></HashRouter></React.StrictMode>);
+
+import './visual.css';

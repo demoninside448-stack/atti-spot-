@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { byCategories, matches, dietOk, categoryLabels, restaurantFilters, restaurantPageCategories, hangoutTabs, hangoutPageCategories,
   shoppingFilters, shoppingPageCategories, foodChips, foodPageCategories, groupDishes, sectionOf } from '../directory/index.js';
 import { SearchBar, Chips, Empty, BusinessCard, DishCard, DishFolder } from '../components/Cards.jsx';
+import PageHero, { ExploreTiles } from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 
 const textOf = (b) => [b.name, categoryLabels(b).join(' '), b.address, b.locality, b.cuisine].join(' ');
@@ -17,7 +18,7 @@ export function Restaurants() {
   const list = byCategories(dir.businesses, cat === 'All' ? restaurantPageCategories : restaurantFilters[cat]).filter((b) => matches(q, textOf(b)) && dietOk(b, diet));
   return (
     <section className="container page">
-      <h1>Restaurants in {location.name}</h1>
+      <PageHero kind="restaurants" title={`Restaurants in ${location.name}`} description="Find local hotels, restaurants and dining spots."/>
       <DataBanner />
       <SearchBar label="restaurants" value={q} onChange={setQ} placeholder="Search restaurants..." />
       <Chips options={Object.keys(restaurantFilters)} value={cat} onChange={setCat} />
@@ -58,7 +59,7 @@ export function Food() {
     : byCategories(dir.businesses, cats).filter(b => matches(q, textOf(b)) && dietOk(b, diet));
   return (
     <section className="container page">
-      <h1>Food in {location.name}</h1>
+      <PageHero kind="food" title={`Food in ${location.name}`} description="Discover your favourite dish and the restaurants serving it."/>
       <DataBanner />
       <SearchBar label="food" value={q} onChange={v => update({q:v}, true)} placeholder="Search food places or dishes..." />
       <Chips options={Object.keys(foodChips)} value={chip} onChange={v => update({type:v,dish:''})} />
@@ -84,7 +85,7 @@ export function Shopping() {
   const list = byCategories(dir.businesses, cat === 'All' ? shoppingPageCategories : shoppingFilters[cat]).filter((b) => matches(q, textOf(b)));
   return (
     <section className="container page">
-      <h1>Shopping in {location.name}</h1>
+      <PageHero kind="shopping" title={`Shopping in ${location.name}`} description="Find local shops, markets and everyday essentials."/>
       <DataBanner />
       <SearchBar label="shopping" value={q} onChange={setQ} placeholder="Search shops..." />
       <Chips options={Object.keys(shoppingFilters)} value={cat} onChange={setCat} />
@@ -96,10 +97,13 @@ export function Shopping() {
 const THEME_KEY = { Cafes: 'cafe', Gaming: 'gaming', Parks: 'parks', Theatres: 'theatre' };
 export function Hangout() {
   const { location } = useAppLocation(); const dir = useDirectory();
-  const [q, setQ] = useState(''); const [tab, setTab] = useState('All');
+  const [q, setQ] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tab = Object.hasOwn(hangoutTabs, params.get('category')) ? params.get('category') : 'All';
+  const setTab = value => setParams(value === 'All' ? {} : {category:value});
   const theme = THEME_KEY[tab];
   // Category theme lives on <html data-cat>, independent of light/dark data-theme. Cleanup removes it on leaving.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (theme) root.dataset.cat = theme;
     return () => { delete root.dataset.cat; };
@@ -107,7 +111,16 @@ export function Hangout() {
   const list = byCategories(dir.businesses, tab === 'All' ? hangoutPageCategories : hangoutTabs[tab]).filter((b) => matches(q, textOf(b)));
   return (
     <section className="container page">
-      <h1>Hangout Spots in {location.name}</h1>
+      <PageHero kind={theme || 'hangout'} title={`${tab==='All'?'Hangout Spots':tab} in ${location.name}`} description={({
+        cafe:'Coffee, snacks and conversations.', gaming:'Find gaming zones and places to play.',
+        theatre:'Discover cinemas and plan your next movie.', parks:'Find nearby parks and places to unwind.'
+      })[theme] || 'Find cafes, gaming zones, cinemas and outdoor spaces.'}/>
+      <ExploreTiles active={tab} onChange={setTab} items={[
+        {kind:'cafe',label:'Cafes',value:'Cafes'},
+        {kind:'gaming',label:'Gaming',value:'Gaming'},
+        {kind:'theatre',label:'Theatres',value:'Theatres'},
+        {kind:'parks',label:'Parks',value:'Parks'}
+      ]}/>
       <DataBanner />
       <SearchBar label="hangouts" value={q} onChange={setQ} placeholder="Search hangout spots..." />
       <Chips options={Object.keys(hangoutTabs)} value={tab} onChange={setTab} />

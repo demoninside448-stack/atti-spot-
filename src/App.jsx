@@ -1,5 +1,7 @@
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
+import { useDirectory } from './DirectoryContext.jsx';
+import { categoryById } from './directory/categories.js';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
@@ -11,11 +13,18 @@ import { About, Contact, NotFound } from './pages/Static.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
-  useEffect(() => {
-    const page = pathname.split('/')[1] || 'home';
-    document.documentElement.dataset.page = page === 'restaurants' ? 'food' : ['home','food','shopping','hangout','map','search'].includes(page) ? page : 'home';
-    window.scrollTo(0, 0); // braces: the effect must return undefined or a cleanup function, never scrollTo's result
-  }, [pathname]);
+  const { getById } = useDirectory();
+  const [segment, id] = pathname.split('/').filter(Boolean);
+  const detail = id && ['business','restaurants'].includes(segment) ? getById(id) : null;
+  const category = detail?.primaryCategory;
+  const categoryTheme = { cafe:'cafe', gaming:'gaming', theatre:'theatre', park:'parks', tourist:'parks', 'hangout-other':'hangout' }[category];
+  const detailPage = categoryTheme || (categoryById[category]?.group === 'shopping' ? 'shopping' : 'restaurants');
+  const page = id && ['business','restaurants'].includes(segment) ? detailPage
+    : ['home','restaurants','food','shopping','hangout','map','search','about','contact'].includes(segment) ? segment : 'home';
+  useLayoutEffect(() => {
+    document.documentElement.dataset.page = page;
+  }, [page]);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <Layout>
       <ErrorBoundary key={pathname}>

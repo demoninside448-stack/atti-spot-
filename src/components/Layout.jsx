@@ -17,9 +17,11 @@ export default function Layout({ children }) {
             <span><b>{BRAND.name}</b><small>{BRAND.tagline}</small></span>
           </Link>
           <LocationPicker />
-          <select className="theme-select" aria-label="Colour theme" value={mode} onChange={(e) => setMode(e.target.value)}>
-            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
+          <div className="theme-toggle" role="group" aria-label="Colour theme">
+            {[['light','☀','Light'],['system','◐','System'],['dark','☾','Dark']].map(([value,icon,label]) =>
+              <button type="button" key={value} aria-label={label+' theme'} title={label+' theme'} aria-pressed={mode===value} className={mode===value?'on':''} onClick={()=>setMode(value)}>{icon}</button>
+            )}
+          </div>
           <button className="burger" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '✕' : '☰'}</button>
           <nav className={'nav' + (open ? ' open' : '')} aria-label="Main">
             {links.map(([to, label]) => (

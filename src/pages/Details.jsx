@@ -25,12 +25,15 @@ export default function Details() {
   const osmUrl = b.source === 'OpenStreetMap' ? `https://www.openstreetmap.org/${b.sourceId}` : null;
   const safeSite = /^https?:\/\//i.test(b.website || '') ? b.website : null;
   return (
-    <section className="container page">
+    <section className="container page detail-page">
       <button className="chip" onClick={() => nav(-1)}>← Back</button>
       {b.locationId !== location.id && <p className="notice">This place is in {city}. Your selected location is {location.name}.</p>}
-      <Photo item={b} className="cover" />
-      <h1>{b.name} <StatusBadge b={b} /></h1>
-      <p className="muted">{categoryLabels(b).join(' · ')}{b.cuisine ? ` · cuisine: ${b.cuisine.replace(/;/g, ', ')}` : ''}</p>
+      <div className="detail-hero">
+        <Photo item={b} className="cover" />
+        <div className="detail-title"><h1>{b.name}</h1><StatusBadge b={b}/>
+          <p>{categoryLabels(b).join(' · ')}{b.cuisine ? ` · cuisine: ${b.cuisine.replace(/;/g, ', ')}` : ''}</p>
+        </div>
+      </div>
       <div className="info">
         <div><b>Address</b><br />{b.address || b.locality || nv}</div>
         <div><b>Phone</b><br />{b.phone ? [b.phone, b.alternatePhone].filter(Boolean).map(number => (
