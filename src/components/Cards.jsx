@@ -68,9 +68,9 @@ export function DishCard({ d }) {
   const biz = useDirectory().getById(d.businessId);
   return (
     <article className="card">
-      <Photo item={d} icon="🍽️" />
+      {(d.source !== 'Manual' || d.images?.length > 0) && <Photo item={d} icon="🍽️" />}
       <div className="card-b">
-        <h3><Link to={'/business/' + d.businessId}>{d.name}</Link></h3>
+        <h3><Link to={'/business/' + d.businessId} state={{openMenu:true}}>{d.name}</Link></h3>
         <p className="small">{d.price ? '₹' + d.price : <span className="notv">Price not verified</span>}</p>
         <p className="muted small">{d.foodCategory}{d.diet ? ' · ' + dietText[d.diet] : ''}</p>
         {biz && <p className="muted small">at {biz.name}</p>}
