@@ -14,13 +14,23 @@ const nameKey = s => String(s || '').toLowerCase().normalize('NFKD')
   .replace(/biriyani|briyani|biriani/g, 'biryani').replace(/[^\p{L}\p{N}]+/gu,' ')
   .replace(/\b(attur|hotel|restaurant|shop|centre|center)\b/g,'').replace(/\s+/g,'').trim();
 const distance = (a,b) => Math.hypot((a.lat-b.lat)*111195,(a.lng-b.lng)*108900);
+// Known matching theatre names from live OSM, including the shared cinema complex.
+const theatreAliases = {
+  'vishwanath-cineplex-attur': /\b(?:viswanath|vishwanath)\b/i,
+  'padmalaya-theatre-attur': /\bpadmalaya\b/i,
+  'priyalaya-theatre-attur': /\bpriyalaya\b/i,
+  'ns-theatre-attur': /\bn\s*\.?\s*s\b/i,
+  'sri-kesavan-theatre-attur': /\bkesavan\b/i,
+};
+const theatreDuplicate = (a,b) => a.source === 'Manual' && b.source === 'OpenStreetMap' &&
+  a.primaryCategory === 'theatre' && b.primaryCategory === 'theatre' && theatreAliases[a.id]?.test(b.name);
 export function mergePlaces(...lists) {
   const out = [], ids = new Set();
   for (const b of lists.flat()) {
     if (ids.has(b.id)) continue;
     const key = nameKey(b.name);
     const duplicates = out.some(a => a.locationId === b.locationId && hasCoords(a) && hasCoords(b) &&
-      key.length >= 5 && nameKey(a.name) === key && distance(a,b) <= 125);
+      ((key.length >= 5 && nameKey(a.name) === key) || theatreDuplicate(a,b)) && distance(a,b) <= 125);
     if (duplicates) continue;
     ids.add(b.id); out.push(b);
   }

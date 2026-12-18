@@ -23,6 +23,112 @@ const raw = [
     description: 'Al-Mohideen Biryani in Attur serves chicken and mutton biryani, Veechu Parotta, dosas and Indo-Chinese dishes.',
     verificationStatus: 'unverified',
     updatedAt: '2026-12-18'
+  },
+  {
+    "id": "vishwanath-cineplex-attur",
+    "name": "Vishwanath Cineplex",
+    "categories": [
+      "theatre"
+    ],
+    "address": "Ranipet, Bazaar Street, Attur, Tamil Nadu 636102",
+    "lat": 11.59962,
+    "lng": 78.60002,
+    "sourceUrl": "https://mapcarta.com/W1193903862",
+    "website": "https://in.bookmyshow.com/cinemas-list/vwnt/attur/vwnt",
+    "description": "Cinema listed on BookMyShow as an A/C venue with 7.1 Dolby sound. Check current shows and ticket prices with the cinema.",
+    "source": "Manual",
+    "locationId": "attur",
+    "locality": "Attur",
+    "verificationStatus": "unverified",
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "id": "padmalaya-theatre-attur",
+    "name": "Padmalaya Theatre",
+    "categories": [
+      "theatre"
+    ],
+    "address": "Padmalaya Complex, Attur Main Road, Attur, Tamil Nadu 636102",
+    "lat": 11.60074,
+    "lng": 78.59786,
+    "sourceUrl": "https://mapcarta.com/W1193903861",
+    "website": "https://in.bookmyshow.com/cinemas-list/ptra/attur/ptra",
+    "description": "Listed cinema at the Padmalaya & Priyalaya complex. The map pin represents the shared complex; current operating status and showtimes require confirmation.",
+    "source": "Manual",
+    "locationId": "attur",
+    "locality": "Attur",
+    "verificationStatus": "unverified",
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "id": "priyalaya-theatre-attur",
+    "name": "Priyalaya Theatre",
+    "categories": [
+      "theatre"
+    ],
+    "address": "Padmalaya Complex, near Bus Stand, Attur, Tamil Nadu 636102",
+    "lat": 11.60074,
+    "lng": 78.59786,
+    "sourceUrl": "https://mapcarta.com/W1193903861",
+    "description": "Listed cinema at the Padmalaya & Priyalaya complex. The map pin represents the shared complex; current operating status and showtimes require confirmation.",
+    "source": "Manual",
+    "locationId": "attur",
+    "locality": "Attur",
+    "verificationStatus": "unverified",
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "id": "ns-theatre-attur",
+    "name": "NS Theatre",
+    "categories": [
+      "theatre"
+    ],
+    "address": "Marimuthu Road, Attur, Tamil Nadu 636102",
+    "lat": 11.60089,
+    "lng": 78.59736,
+    "sourceUrl": "https://mapcarta.com/N11082561400",
+    "website": "https://in.bookmyshow.com/cinemas-list/ns-theatre-attur/attur/nsta",
+    "description": "Listed cinema. Check current operating status, shows and prices directly.",
+    "source": "Manual",
+    "locationId": "attur",
+    "locality": "Attur",
+    "verificationStatus": "unverified",
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "id": "sri-kesavan-theatre-attur",
+    "name": "Sri Kesavan Theatre",
+    "categories": [
+      "theatre"
+    ],
+    "address": "Kesavalu Street, near Periyar Circle, Attur, Tamil Nadu 636102",
+    "lat": 11.59844,
+    "lng": 78.59728,
+    "sourceUrl": "https://mapcarta.com/W1193903859",
+    "description": "Listed cinema near Periyar Circle. Check current operating status and showtimes locally.",
+    "source": "Manual",
+    "locationId": "attur",
+    "locality": "Attur",
+    "verificationStatus": "unverified",
+    "updatedAt": "2026-12-18"
+  },
+  {
+    "id": "aj-gaming-world-attur",
+    "name": "AJ Gaming World",
+    "categories": [
+      "gaming"
+    ],
+    "address": "Anandhar Street, Pungavadi Puthur, Attur, Tamil Nadu 636102",
+    "lat": 11.5978908,
+    "lng": 78.6006994,
+    "mapsUrl": "https://maps.app.goo.gl/KqUasDdn5qDAuFE67",
+    "phone": "8939797749",
+    "description": "Listed as a game store. Confirm on-site gaming availability, console types, hourly rates and opening hours directly.",
+    "source": "Manual",
+    "locationId": "attur",
+    "locality": "Attur",
+    "verificationStatus": "unverified",
+    "updatedAt": "2026-12-18"
   }
 ];
 export const manualBusinesses = raw.map(normalizeBusiness);
