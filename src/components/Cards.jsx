@@ -2,21 +2,25 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { categoryLabels, categoryById } from '../directory/index.js';
 import { useDirectory } from '../DirectoryContext.jsx';
+import { dishIllustration } from '../directory/dishImages.js';
 
 // Label comes from source + verification (text, not colour alone).
 const badgeFor = (b) => b.verificationStatus === 'verified' ? ['verified', 'Verified'] : b.source === 'Demo' ? ['demo', 'Demo']
   : b.source === 'OpenStreetMap' ? ['osm', 'OpenStreetMap'] : b.source === 'IndiaRestros' ? ['osm', 'IndiaRestros'] : ['unverified', 'Manually added'];
 export const StatusBadge = ({ b }) => { const [cls, text] = badgeFor(b); return <span className={'badge ' + cls}>{text}</span>; };
 
-export function Photo({ item, className = '', icon }) {
-  const [bad, setBad] = useState(false);
-  const src = item.image || item.images?.[0];
+export function Photo({ item, className = '', icon, illustrativeSrc = null }) {
+  const [failed, setFailed] = useState([]);
+  const actual = item.image || item.images?.[0];
+  const src = actual && !failed.includes(actual) ? actual : !failed.includes(illustrativeSrc) ? illustrativeSrc : null;
+  const illustrative = Boolean(src && src === illustrativeSrc && src !== actual);
   const fallback = icon || categoryById[item.primaryCategory]?.icon || '🍽️';
   return (
     <div className={'photo ' + className}>
-      {src && !bad ? <img src={src} alt={item.name} loading="lazy" onError={() => setBad(true)} />
+      {src ? <img src={src} alt={(illustrative ? 'Illustrative photo of ' : '') + item.name} loading="lazy" decoding="async" onError={() => setFailed(list => [...list, src])} />
         : <div className="ph" role="img" aria-label={item.name + ' (no photo yet)'}><span>{fallback}</span><small>No photo yet</small></div>}
       <StatusBadge b={item} />
+      {illustrative && <span className="illustrative-label">AI illustration · Not actual dish photo</span>}
     </div>
   );
 }
@@ -68,10 +72,11 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
 
 export function DishCard({ d, compact = false }) {
   const biz = useDirectory().getById(d.businessId);
-  const showPhoto = Boolean(d.image || d.images?.length || (!compact && d.source !== 'Manual'));
+  const illustrativeSrc = dishIllustration(d);
+  const showPhoto = Boolean(d.image || d.images?.length || illustrativeSrc || (!compact && d.source !== 'Manual'));
   return (
     <article className="card dish-card">
-      {showPhoto && <Photo item={d} icon="🍽️" />}
+      {showPhoto && <Photo item={d} icon="🍽️" illustrativeSrc={illustrativeSrc} />}
       <div className="card-b">
         {!showPhoto && <span className={'dish-source badge ' + (d.source === 'Demo' ? 'demo' : 'unverified')}>{d.source === 'Demo' ? 'Demo' : 'Manually added'}</span>}
         <h3><Link to={'/business/' + d.businessId} state={{openMenu:true}}>{d.name}</Link></h3>
@@ -85,8 +90,12 @@ export function DishCard({ d, compact = false }) {
 
 // One card per dish section, regardless of how many restaurants offer it.
 export function DishFolder({ group, to }) {
-  return <Link to={to} className="dish-folder card">
-    <span className="dish-folder-icon" aria-hidden="true">{group.icon}</span>
+  const preview = group.items?.map(dishIllustration).find(Boolean);
+  return <Link to={to} className={'dish-folder card' + (preview ? ' has-dish-preview' : '')}>
+    {preview ? <div className="dish-folder-preview">
+      <img src={preview} alt="" loading="lazy" decoding="async" />
+      <span className="folder-image-label">AI illustration</span>
+    </div> : <span className="dish-folder-icon" aria-hidden="true">{group.icon}</span>}
     <span className="dish-folder-copy">
       <strong>{group.label}</strong>
       <span className="muted small">{group.realCount ? `${group.realCount} menu items · ${group.realPlaces} ${group.realPlaces === 1 ? 'place' : 'places'}` : 'No real menu items yet'}</span>
