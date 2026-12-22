@@ -38,9 +38,9 @@ export const mapGroups = [
   { id: 'fastfood', label: 'Fast & Street Food', icon: '🍔', color: '#dc2626', categories: ['fast-food'] },
   { id: 'gaming', label: 'Gaming Zones', icon: '🎮', color: '#7c3aed', categories: ['gaming'] },
   { id: 'theatres', label: 'Theatres & Cinemas', icon: '🎬', color: '#b91c1c', categories: ['theatre'] },
-  { id: 'parks', label: 'Parks & Hangouts', icon: '🌳', color: '#16a34a', categories: ['park', 'tourist', 'hangout-other'] },
+  { id: 'parks', label: 'Parks & Hangouts', icon: '🌳', color: '#b37620', categories: ['park', 'tourist', 'hangout-other'] },
   { id: 'shopping', label: 'Supermarkets & Grocery', icon: '🛒', color: '#2563eb', categories: ['supermarket', 'grocery', 'shopping-centre'] },
-  { id: 'retail', label: 'Shops & Retail', icon: '🛍️', color: '#0f766e', categories: ['clothing', 'mobile-shop', 'electronics', 'hardware'] },
+  { id: 'retail', label: 'Shops & Retail', icon: '🛍️', color: '#9c4285', categories: ['clothing', 'mobile-shop', 'electronics', 'hardware'] },
 ];
 export const allMapCategories = mapGroups.flatMap((g) => g.categories);
 export const groupOf = (b) => mapGroups.find((g) => g.categories.includes(b.primaryCategory)) || mapGroups.find((g) => catsOf(b).some((c) => g.categories.includes(c))) || mapGroups[0];

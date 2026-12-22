@@ -4,7 +4,7 @@ export { locations } from './locations.js';
 export * from './categories.js';
 export * from './dishGroups.js';
 
-const norm = (s) => String(s || '').toLowerCase().replace(/[-‐‑–]/g, ' ').replace(/\s+/g, ' ').trim();
+import {norm} from '../logic.js';
 export const matches = (q, ...fields) => norm(fields.join(' ')).includes(norm(q));
 export const dedupe = (list) => [...new Map(list.map((b) => [b.id, b])).values()];
 export const byLocation = (list, loc) => list.filter((b) => b.locationId === loc);

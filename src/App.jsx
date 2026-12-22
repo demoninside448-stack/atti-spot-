@@ -1,3 +1,4 @@
+import {Bucket,Compare} from './Planner';import {Review} from './Review';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useLayoutEffect } from 'react';
 import { useDirectory } from './DirectoryContext.jsx';
@@ -20,7 +21,7 @@ export default function App() {
   const categoryTheme = { cafe:'cafe', gaming:'gaming', theatre:'theatre', park:'parks', tourist:'parks', 'hangout-other':'hangout' }[category];
   const detailPage = categoryTheme || (categoryById[category]?.group === 'shopping' ? 'shopping' : 'restaurants');
   const page = id && ['business','restaurants'].includes(segment) ? detailPage
-    : ['home','restaurants','food','shopping','hangout','map','search','about','contact'].includes(segment) ? segment : 'home';
+    : ['home','restaurants','food','shopping','hangout','map','search','about','contact','bucket'].includes(segment) ? segment : 'home';
   useLayoutEffect(() => {
     document.documentElement.dataset.page = page;
   }, [page]);
@@ -28,7 +29,7 @@ export default function App() {
   return (
     <Layout>
       <ErrorBoundary key={pathname}>
-      <Routes>
+      <Routes><Route path="/bucket" element={<Bucket/>}/><Route path="/compare" element={<Compare/>}/><Route path="/review" element={<Review/>}/>
         <Route path="/" element={<Home />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/restaurants" element={<Restaurants />} />

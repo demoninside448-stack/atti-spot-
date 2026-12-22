@@ -1,3 +1,4 @@
+import {Sort,usePlan} from '../Planner'; import {orderBy,timing,norm} from '../logic';import {dishIllustration} from '../directory/dishImages';
 import { useLayoutEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAppLocation } from '../LocationContext.jsx';
@@ -9,8 +10,13 @@ import PageHero, { ExploreTiles } from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 
 const textOf = (b) => [b.name, categoryLabels(b).join(' '), b.address, b.locality, b.cuisine].join(' ');
-const Results = ({ list, loading, emptyText }) => loading && !list.length ? <p className="empty">Loading...</p>
-  : list.length ? <div className="grid">{list.map((b) => <BusinessCard key={b.id} b={b} />)}</div> : <Empty text={emptyText} />;
+function Results({list,loading,emptyText}){
+ const {location}=useAppLocation(),[sort,set]=useState(''),[only,filter]=useState(false),{now}=usePlan()
+ const unit=({gaming:'hour',theatre:'ticket',park:'entry'})[list[0]?.primaryCategory]
+ const comparable=unit&&list.every(b=>b.primaryCategory===list[0].primaryCategory)
+ const sorted=orderBy(list.filter(b=>!only||/^(Open|Closing)/.test(timing(b.openingHours,now))),sort==='near'||comparable?sort:'',location,b=>b.rate,b=>b)
+ return <><div className="tools"><Sort value={comparable||sort==='near'?sort:''} set={set} prices={!!comparable}/><label><input type="checkbox" checked={only} onChange={e=>filter(e.target.checked)}/> Open now · known hours</label></div>{loading && !list.length ? <p className="empty">Loading...</p>
+  : sorted.length ? <div className="grid">{sorted.map((b) => <BusinessCard key={b.id} b={b} />)}</div> : <Empty text={emptyText} />}</>}
 
 export function Restaurants() {
   const [params] = useSearchParams(); const { location } = useAppLocation(); const dir = useDirectory();
@@ -23,7 +29,7 @@ export function Restaurants() {
       <SearchBar label="restaurants" value={q} onChange={setQ} placeholder="Search restaurants..." />
       <Chips options={Object.keys(restaurantFilters)} value={cat} onChange={setCat} />
       <Chips options={['Veg', 'Non-Veg']} value={diet} onChange={setDiet} />
-      {diet !== 'All' && <p className="small muted">The Veg / Non-Veg filter only shows places whose source says so.</p>}
+      {diet !== 'All' && <p className="small muted">Only places with dietary information are shown.</p>}
       <Results list={list} loading={dir.status === 'loading'} emptyText={`No restaurants match in ${location.name}.`} />
     </section>
   );
@@ -53,47 +59,31 @@ export function Food() {
     && (chip === 'All' || foodChips[chip].dishes.includes(d.foodCategory))
     && dietOk(d, diet));
   const groups = groupDishes(dishes);
-  const selected = groups.find(g => g.label === folder);
-  const ids = new Set((selected?.items || []).map(d => d.businessId));
-  const places = folder ? dir.businesses.filter(b => ids.has(b.id))
-    : byCategories(dir.businesses, cats).filter(b => matches(q, textOf(b)) && dietOk(b, diet));
+  const selected = groups.find(g=>g.label===folder);
+  const variants=[...new Map((selected?.items||[]).map(d=>[norm(d.name),d])).values()];
+  const places=byCategories(dir.businesses,cats).filter(b=>matches(q,textOf(b))&&dietOk(b,diet));
   return (
     <section className="container page">
       <PageHero kind="food" title={`Food in ${location.name}`} description="Discover your favourite dish and the restaurants serving it."/>
       <DataBanner />
-      <SearchBar label="food" value={q} onChange={v => update({q:v}, true)} placeholder="Search food places or dishes..." />
+      <SearchBar label="food" value={q} onChange={v => update({q:v,dish:''}, true)} placeholder="Search food places or dishes..." />
       <Chips options={Object.keys(foodChips)} value={chip} onChange={v => update({type:v,dish:''})} />
       <Chips options={['Veg', 'Non-Veg']} value={diet} onChange={v => update({diet:v})} />
       {folder ? <>
         <div className="sec-h"><h2>{folder}</h2><Link to={folderLink('')}>← All dish categories</Link></div>
-        {selected ? <div className="grid">{selected.items.map(d => <DishCard key={d.id} d={d} compact />)}</div>
+        {selected ? <div className="grid">{variants.map(d=><Link className="card variant" key={d.id} to={"/compare?name="+encodeURIComponent(d.name)}>{dishIllustration(d)&&<img src={dishIllustration(d)} alt="Dish illustration"/>}<strong>{d.name}</strong><span>Compare places →</span></Link>)}</div>
           : <Empty text={dir.status === 'loading' ? 'Loading dishes…' : `No ${folder} matches in ${location.name}. Try changing the filters.`} />}
       </> : <>
-        <h2>Dishes by category</h2>
+        <h2>Dishes by category</h2><p className="small muted">Choose a dish to compare menus. Photos are illustrative.</p>
         {groups.length ? <div className="grid">{groups.map(g => <DishFolder key={g.label} group={g} to={folderLink(g.label)} />)}</div>
           : <Empty text={dir.status === 'loading' ? 'Loading dishes…' : 'No dishes match the selected filters.'} />}
       </>}
-      <h2>{folder ? `Places serving ${folder}` : 'Food places'}</h2>
-      <Results list={places} loading={dir.status === 'loading'} emptyText={`No food places match in ${location.name}.`} />
+      {!folder&&<><h2>Food places</h2><Results list={places} loading={dir.status==='loading'} emptyText="No food places match."/></>}
     </section>
   );
 }
 
-export function Shopping() {
-  const { location } = useAppLocation(); const dir = useDirectory();
-  const [q, setQ] = useState(''); const [cat, setCat] = useState('All');
-  const list = byCategories(dir.businesses, cat === 'All' ? shoppingPageCategories : shoppingFilters[cat]).filter((b) => matches(q, textOf(b)));
-  return (
-    <section className="container page">
-      <PageHero kind="shopping" title={`Shopping in ${location.name}`} description="Find local shops, markets and everyday essentials."/>
-      <DataBanner />
-      <SearchBar label="shopping" value={q} onChange={setQ} placeholder="Search shops..." />
-      <Chips options={Object.keys(shoppingFilters)} value={cat} onChange={setCat} />
-      <Results list={list} loading={dir.status === 'loading'} emptyText={`No shops match in ${location.name}.`} />
-    </section>
-  );
-}
-
+export function Shopping(){const {location}=useAppLocation();return <section className="container page"><PageHero kind="shopping" title="Shopping is on its way!" description={`Coming soon in ${location.name}.`}/><Link className="btn" to="/">Explore home</Link></section>}
 const THEME_KEY = { Cafes: 'cafe', Gaming: 'gaming', Parks: 'parks', Theatres: 'theatre' };
 export function Hangout() {
   const { location } = useAppLocation(); const dir = useDirectory();
@@ -111,19 +101,19 @@ export function Hangout() {
   const list = byCategories(dir.businesses, tab === 'All' ? hangoutPageCategories : hangoutTabs[tab]).filter((b) => matches(q, textOf(b)));
   return (
     <section className="container page">
-      <PageHero kind={theme || 'hangout'} title={`${tab==='All'?'Hangout Spots':tab} in ${location.name}`} description={({
+      <PageHero kind={theme || 'hangout'} title={`${tab==='All'?'Hangout Spots':tab==='Theatres'?'Movies':tab} in ${location.name}`} description={({
         cafe:'Coffee, snacks and conversations.', gaming:'Find gaming zones and places to play.',
         theatre:'Discover cinemas and plan your next movie.', parks:'Find nearby parks and places to unwind.'
       })[theme] || 'Find cafes, gaming zones, cinemas and outdoor spaces.'}/>
       <ExploreTiles active={tab} onChange={setTab} items={[
         {kind:'cafe',label:'Cafes',value:'Cafes'},
         {kind:'gaming',label:'Gaming',value:'Gaming'},
-        {kind:'theatre',label:'Theatres',value:'Theatres'},
+        {kind:'theatre',label:'Movies',value:'Theatres'},
         {kind:'parks',label:'Parks',value:'Parks'}
       ]}/>
       <DataBanner />
       <SearchBar label="hangouts" value={q} onChange={setQ} placeholder="Search hangout spots..." />
-      <Chips options={Object.keys(hangoutTabs)} value={tab} onChange={setTab} />
+      {tab!=="All"&&<button className="chip" onClick={()=>setTab("All")}>← All activities</button>}
       <Results list={list} loading={dir.status === 'loading'} emptyText={`No hangout spots match in ${location.name}.`} />
     </section>
   );

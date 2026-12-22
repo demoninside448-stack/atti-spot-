@@ -1,3 +1,6 @@
+const photos=import.meta.glob('../assets/cards/*.webp',{eager:true,query:'?url',import:'default'});
+const heroPhotos=import.meta.glob('../assets/heroes/*.webp',{eager:true,query:'?url',import:'default'});
+const photoName={restaurants:'Restaurants',food:'Food',shopping:'Shopping',hangout:'Hangout',cafe:'Cafes',theatre:'Theatres',gaming:'Gaming',parks:'Parks'};
 import { Link } from 'react-router-dom';
 
 export const sceneInfo = {
@@ -18,6 +21,8 @@ export const sceneInfo = {
 
 // Artwork is decorative, never presented as a photo of a listed business.
 export function Scene({kind, className = ''}) {
+  const file=photoName[kind];
+  if(file)return <div className="scene portrait" aria-hidden="true"><img src={photos['../assets/cards/'+file+'.webp']} alt="" loading="lazy"/></div>;
   const icon = sceneInfo[kind]?.icon || '📍';
   return <div className={'scene scene-'+kind+' '+className} aria-hidden="true">
     <div className="scene-rings"><i/><i/><i/></div>
@@ -26,13 +31,16 @@ export function Scene({kind, className = ''}) {
 }
 
 export default function PageHero({kind, title, description, children}) {
-  return <div className={'page-hero scene-theme-'+kind}>
+  const file=photoName[kind];
+  const photo=file&&(heroPhotos['../assets/heroes/'+file+'.webp']||photos['../assets/cards/'+file+'.webp']);
+  return <div className={'page-hero scene-theme-'+kind+(photo?' page-hero--photo':'')}>
+    {photo&&<img className="page-hero-background" src={photo} alt="" aria-hidden="true" decoding="async"/>}
     <div className="page-hero-copy">
       <h1>{title}</h1>
       {description && <p>{description}</p>}
       {children}
     </div>
-    <Scene kind={kind}/>
+    {!photo&&<Scene kind={kind}/>}
   </div>;
 }
 

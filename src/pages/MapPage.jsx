@@ -1,10 +1,12 @@
+import {usePlan} from '../Planner';import {useSearchParams} from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
+import {roadsFor} from '../directory/roads.js';
+import {useTheme} from '../ThemeContext.jsx';
 import 'leaflet/dist/leaflet.css';
 import { byCategories, mapGroups, allMapCategories, groupOf, categoryLabels, matches } from '../directory/index.js';
 import { hasCoords } from '../directory/normalize.js';
-import { TILE } from '../config.js';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { SearchBar, Empty } from '../components/Cards.jsx';
@@ -55,13 +57,16 @@ function PlaceRow({b,selected,onSelect,rowRef}) {
 }
 
 export default function MapPage() {
+  const {route,offline}=usePlan(),[params]=useSearchParams(),trail=params.get('trail')&&route;
   const { location, locateMe, geo } = useAppLocation(); const dir = useDirectory();
-  const [q,setQ]=useState(''), [group,setGroup]=useState('All'), [sel,setSel]=useState(null), [tileErr,setTileErr]=useState(false);
+  const [q,setQ]=useState(''), [group,setGroup]=useState('All'), [sel,setSel]=useState(null);
   const el=useRef(null), map=useRef(null), layer=useRef(null), markers=useRef(new Map()), rows=useRef(new Map());
+  const {dark}=useTheme();
+  const [roadState,setRoadState]=useState('loading'),[retry,setRetry]=useState(0);
   const focused=useRef(null), selectionVersion=useRef(0);
   const g=mapGroups.find(x=>x.id===group);
-  const list=useMemo(()=>byCategories(dir.businesses,g?g.categories:allMapCategories)
-    .filter(b=>hasCoords(b)&&matches(q,b.name,categoryLabels(b).join(' '),b.address,b.locality)),[dir.businesses,g,q]);
+  const list=useMemo(()=>trail?trail.stops:byCategories(dir.businesses,g?g.categories:allMapCategories)
+    .filter(b=>hasCoords(b)&&matches(q,b.name,categoryLabels(b).join(' '),b.address,b.locality)),[dir.businesses,g,q,trail]);
 
   const focusPlace=useCallback((b,fromMap=false)=>{
     const m=map.current; if(!m)return;
@@ -89,17 +94,55 @@ export default function MapPage() {
   useEffect(()=>{
     if(map.current)return undefined;
     const m=L.map(el.current).setView([location.lat,location.lng],14);
-    const t=L.tileLayer(TILE.url,{attribution:TILE.attribution,maxZoom:19}).addTo(m);
-    t.on('tileerror',()=>setTileErr(true));t.on('tileload',()=>setTileErr(false));
+    // The standalone review can be opened without network access. The grid uses
+    // Leaflet's genuine projected coordinates, without inventing road geometry.
+    const CoordinateGrid = L.GridLayer.extend({
+      createTile(coords) {
+        const tile=L.DomUtil.create('div','preview-coordinate-tile');
+        const corner=m.unproject(L.point(coords.x*256,coords.y*256),coords.z);
+        tile.textContent=corner.lat.toFixed(3)+'° N, '+corner.lng.toFixed(3)+'° E';
+        return tile;
+      }
+    });
+    new CoordinateGrid({tileSize:256,maxZoom:19,zIndex:0}).addTo(m);
+    m.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+    L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
     layer.current=L.layerGroup().addTo(m); map.current=m;
-    const ro=new ResizeObserver(()=>m.invalidateSize());ro.observe(el.current);
-    return ()=>{++selectionVersion.current;ro.disconnect();m.remove();map.current=null;layer.current=null;markers.current.clear();};
+    const ro=typeof ResizeObserver==='function'?new ResizeObserver(()=>m.invalidateSize()):null;
+    ro?.observe(el.current);
+    const delayed=setTimeout(()=>m.invalidateSize(),150);
+    return ()=>{++selectionVersion.current;clearTimeout(delayed);ro?.disconnect();m.remove();map.current=null;layer.current=null;markers.current.clear();};
   },[]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(()=>{
     ++selectionVersion.current;focused.current=null;setSel(null);
     map.current?.stop();map.current?.closePopup();map.current?.setView([location.lat,location.lng],14);
   },[location.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(()=>{
+    const m=map.current;if(!m)return;
+    const group=L.layerGroup().addTo(m), renderer=L.canvas({padding:.25}).addTo(m);
+    let active=true;setRoadState('loading');
+    if(offline){setRoadState('error');renderer.remove();group.remove();return}
+    roadsFor(location).then(roads=>{
+      if(!active)return;
+      for(const major of [false,true]){
+        const paths=roads.filter(r=>r.major===major).map(r=>r.points);
+        if(!paths.length)continue;
+        L.polyline(paths,{renderer,interactive:false,color:major?(dark?'#ffb46a':'#e7984a'):(dark?'#817970':'#c7bcb0'),weight:major?4:2}).addTo(group);
+      }
+      const names=new Set();
+      for(const r of roads){
+        if(!r.major||!r.name||names.has(r.name)||names.size>=10)continue;
+        const mid=r.points[Math.floor(r.points.length/2)];
+        if(m.distance(mid,[location.lat,location.lng])>3000)continue;
+        const label=document.createElement('span');label.textContent=r.name;
+        L.tooltip({permanent:true,direction:'center',className:'road-label',pane:'overlayPane'}).setLatLng(mid).setContent(label).addTo(group);names.add(r.name);
+      }
+      setRoadState('ready');
+    }).catch(()=>{if(active)setRoadState('error')});
+    return ()=>{active=false;group.remove();renderer.remove()};
+  },[location,retry,dark,offline]);
 
   // Rebuild only when filtering/data changes; preserve the selected pin as data arrives.
   useEffect(()=>{
@@ -115,23 +158,39 @@ export default function MapPage() {
     });
   },[list,focusPlace]);
 
+  useEffect(()=>{
+    const m=map.current;if(!trail||!m)return;
+    const layer=L.layerGroup().addTo(m);
+    const pt=b=>[b.lat,b.lng];
+    if(trail.points)L.polyline(trail.points,{color:'#e54d10',weight:5}).addTo(layer);
+    L.circleMarker(pt(trail.origin),{radius:7,color:'#2964cd'}).bindTooltip('Start').addTo(layer)
+    trail.stops.forEach((b,i)=>L.marker(pt(b),{icon:L.divIcon({className:'route-number',html:String(i+1)}),interactive:false}).addTo(layer))
+    m.fitBounds(trail.points||[pt(trail.origin),...trail.stops.map(pt)],{padding:[36,36],maxZoom:17})
+    return ()=>layer.remove()
+  },[trail])
   return <section className="mapwrap">
     <aside className="mapside" aria-label="Places on the map">
       <div className="map-controls">
         <div className="map-heading"><h1>Map: {location.name}</h1><span className="map-count">{list.length} places</span></div>
-        <SearchBar label="map" value={q} onChange={setQ} placeholder="Search places by name…" />
+        {trail?<div className="panel"><strong>{trail.points?(trail.distance/1000).toFixed(1)+' km · '+Math.ceil(trail.time/60)+' min driving':'Routing unavailable · stops only'}</strong><p>{trail.stops.map(b=>b.name).join(' → ')}</p><Link to="/bucket">Edit stops</Link> · <a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/'+[trail.origin,...trail.stops].map(b=>b.lat+','+b.lng).join('/')}>Directions ↗</a></div>:<><SearchBar label="map" value={q} onChange={setQ} placeholder="Search places by name…" />
         <div className="map-toolbar">
           <label className="sr" htmlFor="map-category">Filter map category</label>
           <select id="map-category" value={group} onChange={e=>setGroup(e.target.value)}>
             <option value="All">All categories</option>
-            {mapGroups.map(x=><option key={x.id} value={x.id}>{x.icon} {x.label}</option>)}
+            {mapGroups.filter(x=>!["shopping","retail"].includes(x.id)).map(x=><option key={x.id} value={x.id}>{x.icon} {x.label}</option>)}
           </select>
           <button className="map-locate" onClick={locateMe} disabled={geo.status==='loading'}>📍 My location</button>
         </div>
-        <div className="map-hint"><span className="map-hint-dot" aria-hidden="true"/> Tap a dot or place to explore.</div>
+        </>}<div className="map-hint"><span className="map-hint-dot" aria-hidden="true"/> Tap a dot or place to explore.</div>
         <details className="map-source-status"><summary>Data sources & status</summary><DataBanner/></details>
         {geo.message && <p className="small" role="status">{geo.message}</p>}
-        {tileErr && <p className="small errtxt" role="alert">Map tiles could not be loaded. Check your internet connection.</p>}
+        <div className="preview-map-status" role="status">
+          {roadState==='loading'?'Loading roads…':roadState==='ready'?'Local roads · 5 km area':'Roads unavailable · pins only'}
+          <div className="preview-map-actions">
+            {!offline&&roadState==='error' && <button className="chip" onClick={()=>setRetry(n=>n+1)}>Retry roads</button>}
+            <a href={'https://www.openstreetmap.org/#map=15/'+(list.find(b=>b.id===sel)?.lat??location.lat)+'/'+(list.find(b=>b.id===sel)?.lng??location.lng)} target="_blank" rel="noopener noreferrer">Open street map ↗</a>
+          </div>
+        </div>
       </div>
       <div className="map-results">
         {dir.status==='loading'&&!list.length?<p className="empty">Loading places…</p>:
@@ -139,6 +198,9 @@ export default function MapPage() {
             <Empty text={`No places match in ${location.name}.`}/>}
       </div>
     </aside>
-    <div className="map" ref={el} role="region" aria-label={`Map of ${location.name}`}/>
+    <div className={"preview-map-surface "+roadState}>
+      <div className="map" ref={el} role="region" aria-label={`Map of ${location.name}`}/>
+      <div className="preview-map-overlay">{location.name} · {roadState==='ready'?'Local roads':'Pin preview'}</div>
+    </div>
   </section>;
 }

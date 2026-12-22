@@ -1,8 +1,10 @@
+import {usePlan} from '../Planner';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { useAppLocation } from '../LocationContext.jsx';
 
 export default function DataBanner() {
   const { location } = useAppLocation(); const d=useDirectory();
+  const {offline}=usePlan(); if(offline)return <p className="databar">Low data mode · Saved and local listings only. Samples are marked Demo.</p>;
   const waiting=d.osmStatus==='loading' || d.foodStatus==='loading';
   const error=d.osmStatus==='error'||d.foodStatus==='error';
   return <div className={'databar'+(d.status==='error'?' err':'')} role="status">
