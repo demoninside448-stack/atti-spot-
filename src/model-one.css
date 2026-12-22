@@ -110,3 +110,11 @@ ul:has(.menu-entry){padding:0!important}
 .local-street-label.place.leaflet-tooltip{font-weight:700;font-size:11px;color:#473d34}
 :root[data-theme=dark] .local-street-label.leaflet-tooltip{color:#d5ccc0;text-shadow:0 0 3px #2b2925,0 0 5px #2b2925}
 :root[data-theme=dark] .local-street-label.place.leaflet-tooltip{color:#f3e9d9}
+.preview-map-surface .maplibregl-popup-content{border-radius:14px;padding:18px 20px 14px;box-shadow:0 3px 16px #19110b38}
+.preview-map-surface .maplibregl-popup-close-button{color:#444;font-size:19px;padding:2px 7px}
+.preview-map-surface .maplibregl-marker.map-pin-selected{cursor:pointer;padding:0;font-size:18px}
+.preview-map-surface .maplibregl-ctrl-attrib{color:#333;font:11px/1.45 system-ui}
+.preview-map-surface .maplibregl-ctrl-attrib a{color:#23455b}
+.route-origin{height:15px;width:15px;background:#2964cd;border-radius:50%;border:2px solid white}
+.preview-map-surface .route-number{border:1px solid white;cursor:pointer}
+@media(max-width:800px){.preview-map-surface .maplibregl-popup-content{padding:13px 13px 10px}.preview-map-surface .place-popup-address{max-height:38px;overflow:auto}.preview-map-surface .place-popup .popup-details{padding:7px 10px}}
