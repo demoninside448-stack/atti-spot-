@@ -102,3 +102,11 @@ ul:has(.menu-entry){padding:0!important}
 .road-label.leaflet-tooltip{background:transparent;border:0;box-shadow:none;color:var(--text);font-size:10px;text-shadow:0 0 3px var(--surface),0 0 4px var(--surface)}
 .preview-map-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}
 .preview-map-surface .leaflet-control-attribution{font-size:10px;max-width:100%}
+
+/* Local street snapshot: actual road geometry under live vector tiles. */
+.ready .preview-coordinate-tile{background:#f1eee7;color:transparent;border:0}
+:root[data-theme=dark] .ready .preview-coordinate-tile{background:#353330;color:transparent;border:0}
+.local-street-label.leaflet-tooltip{background:none;border:0;box-shadow:none;color:#6d655b;font-size:10px;font-weight:500;text-shadow:0 0 3px #fff,0 0 4px #fff;pointer-events:none}
+.local-street-label.place.leaflet-tooltip{font-weight:700;font-size:11px;color:#473d34}
+:root[data-theme=dark] .local-street-label.leaflet-tooltip{color:#d5ccc0;text-shadow:0 0 3px #2b2925,0 0 5px #2b2925}
+:root[data-theme=dark] .local-street-label.place.leaflet-tooltip{color:#f3e9d9}
