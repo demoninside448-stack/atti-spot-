@@ -11,6 +11,8 @@ import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { SearchBar, Empty } from '../components/Cards.jsx';
 import DataBanner from '../components/DataBanner.jsx';
+import useMapLocation from '../components/useMapLocation';
+import {LocateIcon} from '../components/VenueMap';
 
 function popupEl(b) {
   const d = document.createElement('div'); d.className = 'place-popup';
@@ -48,22 +50,28 @@ function PlaceRow({b,selected,onSelect,rowRef}) {
 
 export default function MapPage() {
   const {route,offline}=usePlan(),[params]=useSearchParams(),trail=params.get('trail')&&route;
-  const { location, locateMe, geo } = useAppLocation(); const dir = useDirectory();
+  const { location } = useAppLocation(); const dir = useDirectory();
   const [q,setQ]=useState(''), [group,setGroup]=useState('All'), [sel,setSel]=useState(null);
   const el=useRef(null),engine=useRef(null),rows=useRef(new Map());
   const latest=useRef([]),selected=useRef(null),camera=useRef(null),pending=useRef(false);
   const {dark}=useTheme();
+  const gps=useRef(null),pendingGps=useRef(false);
+  const onLocated=useCallback(coords=>{
+    gps.current=coords;selected.current=null;pending.current=false;setSel(null);
+    pendingGps.current=!engine.current;engine.current?.showUser(coords,true);
+  },[]);
+  const geo=useMapLocation(onLocated);
   const [state,setState]=useState('loading'),[retry,setRetry]=useState(0);
   const g=mapGroups.find(x=>x.id===group);
   const list=useMemo(()=>trail?trail.stops:byCategories(dir.businesses,g?g.categories:allMapCategories)
     .filter(b=>hasCoords(b)&&matches(q,b.name,categoryLabels(b).join(' '),b.address,b.locality)),[dir.businesses,g,q,trail]);
 
   const focusPlace=useCallback((b,fromMap=false)=>{
-    selected.current=b.id;setSel(b.id);
+    selected.current=b.id;setSel(b.id);pendingGps.current=false;geo.clear();
     if(fromMap)rows.current.get(b.id)?.scrollIntoView({block:'nearest',behavior:'auto'});
     pending.current=!engine.current;
     engine.current?.select(b);
-  },[]);
+  },[geo.clear]);
 
   useEffect(()=>{
     latest.current=list;
@@ -97,7 +105,8 @@ export default function MapPage() {
         instance.update(latest.current);
         const b=latest.current.find(x=>x.id===selected.current);
         if(b)instance.select(b,pending.current);
-        pending.current=false;
+        if(gps.current)instance.showUser(gps.current,pendingGps.current);
+        pendingGps.current=false;pending.current=false;
       }catch(err){
         if(!active)return;
         if(useFallback){stop();status('failed')}else fallback();
@@ -125,11 +134,11 @@ export default function MapPage() {
             <option value="All">All categories</option>
             {mapGroups.filter(x=>!["shopping","retail"].includes(x.id)).map(x=><option key={x.id} value={x.id}>{x.icon} {x.label}</option>)}
           </select>
-          <button className="map-locate" onClick={locateMe} disabled={geo.status==='loading'}>📍 My location</button>
+          <button className="map-locate" onClick={geo.locate} disabled={geo.loading}><LocateIcon/> My location</button>
         </div>
         </>}<div className="map-hint"><span className="map-hint-dot" aria-hidden="true"/> Tap a dot or place to explore.</div>
         <details className="map-source-status"><summary>Data sources & status</summary><DataBanner/></details>
-        {geo.message && <p className="small" role="status">{geo.message}</p>}
+        {geo.message && <p className="small" role="status">{geo.message}{geo.message.startsWith("Centered")&&state!=='ready'?' Local streets have limited coverage.':''}</p>}
         <div className="preview-map-status" role="status">
           {descriptions[state]}
           <div className="preview-map-actions">
@@ -146,6 +155,7 @@ export default function MapPage() {
     </aside>
     <div className={"preview-map-surface "+(state==='ready'||state==='local'?'ready':'')}>
       <div className="map" ref={el} role="region" aria-label={`Map of ${location.name}`}/>
+      <button className="map-center-button" type="button" onClick={geo.locate} disabled={geo.loading} aria-label="Center on my location" title="Center on my location"><LocateIcon/></button>
       <div className="preview-map-overlay">{location.name} · {state==='ready'?'Street map':state==='local'?'Local street map':state==='pins'?'Pins only':state==='failed'?'Map unavailable':'Loading map…'}</div>
     </div>
   </section>;

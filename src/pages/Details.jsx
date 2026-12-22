@@ -1,5 +1,6 @@
 import {PlaceInfo,useRecent} from '../Review';
 import RestaurantMenu from '../components/RestaurantMenu.jsx';
+import VenueMap from '../components/VenueMap.jsx';
 import { useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { dishesFor, categoryLabels, locations } from '../directory/index.js';
@@ -61,19 +62,21 @@ export default function Details() {
       {!actual&&<small>{illustration?'Menu illustration':'Category illustration'}</small>}
     </header>
     <div className={'venue-body'+(!menu.length&&!about?' single':'')}>
-      {(menu.length>0||!!about)&&<div className="venue-panel" id="venue-menu">
+      {(menu.length>0||!!about)&&<div className={menu.length?"venue-panel venue-menu-panel":"venue-panel"} id="venue-menu">
         {menu.length>0?<RestaurantMenu key={id} business={b} menu={menu}/>:<h2>About this {label.toLowerCase()}</h2>}
-        {info}
+        {menu.length>0?(about&&<section className="venue-panel venue-about"><h2>About this {label.toLowerCase()}</h2>{info}</section>):info}
       </div>}
-      <aside className="venue-panel" id="venue-details"><h2>{label} details</h2>
-        {address&&<div className="venue-row"><Icon name="pin"/><div><strong>Address</strong>{address}
-          {b.source!=='Demo'&&<div>{google&&<a href={google} target="_blank" rel="noreferrer">Google Maps ↗ </a>}{map&&<a href={map} target="_blank" rel="noreferrer">OpenStreetMap ↗</a>}</div>}</div></div>}
-        {b.phone&&<div className="venue-row"><Icon name="phone"/><div><strong>Phone</strong>{[b.phone,b.alternatePhone].filter(Boolean).map(n=><div key={n}><a href={phone(n)}>{n}</a></div>)}</div></div>}
-        {(b.openingHours||b.phone)&&<div className="venue-row"><Icon name="clock"/><div><strong>Opening hours</strong>{b.openingHours||'Call to confirm hours'}</div></div>}
-        {site&&<p><a href={site} target="_blank" rel="noreferrer">Visit website ↗</a></p>}
-        <PlaceInfo key={id} b={b} food={food}/>
-        <details><summary>Listing source</summary><p>{b.source} · {b.ownerVerified?'Confirmed by owner':b.verificationStatus} {b.updatedAt}</p>
-        {b.source==='OpenStreetMap'&&<a href={'https://www.openstreetmap.org/'+b.sourceId}>OpenStreetMap</a>}</details>
+      <aside className="venue-sidebar" id="venue-details"><h2>{label} details</h2>
+        {(address||map)&&<section className="venue-card venue-address-card">
+          {address&&<div className="venue-row"><Icon name="pin"/><div><strong>Address</strong>{address}</div></div>}
+          {map&&b.source!=='Demo'&&<VenueMap key={id} business={b}/>}
+          {b.source!=='Demo'&&(google||map)&&<div className="venue-map-links">{google&&<a href={google} target="_blank" rel="noreferrer">Google Maps ↗</a>}{map&&<a href={map} target="_blank" rel="noreferrer">OpenStreetMap ↗</a>}</div>}
+        </section>}
+        {b.phone&&<div className="venue-card venue-row"><Icon name="phone"/><div><strong>Phone</strong>{[b.phone,b.alternatePhone].filter(Boolean).map(n=><div key={n}><a href={phone(n)}>{n}</a></div>)}</div></div>}
+        {(b.openingHours||b.phone)&&<div className="venue-card venue-row"><Icon name="clock"/><div><strong>Opening hours</strong>{b.openingHours||'Call to confirm hours'}</div></div>}
+        {site&&<div className="venue-card"><a href={site} target="_blank" rel="noreferrer">Visit website ↗</a></div>}
+        <PlaceInfo key={id} b={b}/>
+        {b.source==='OpenStreetMap'&&<small className="venue-attribution"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>}
         {b.source==='IndiaRestros'&&<p><a href={b.sourceUrl}>Restaurant data: IndiaRestros</a> · <a href="https://indiarestros.com/sources">Sources and licences</a></p>}
       </aside>
     </div>

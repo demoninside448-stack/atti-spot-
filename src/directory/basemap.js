@@ -1,6 +1,7 @@
 import {Map as GLMap, Marker, Popup, NavigationControl, ScaleControl, LngLatBounds} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {groupOf} from './categories';
+import {shopPin,userPin} from './mapMarkers';
 
 const point=b=>[b.lng,b.lat];
 const collection=features=>({type:'FeatureCollection',features});
@@ -8,22 +9,22 @@ const feature=(geometry,properties={})=>({type:'Feature',geometry,properties});
 const asPoint=b=>({type:'Point',coordinates:point(b)});
 
 // Use a single WebGL camera for streets, route lines and the whole shop layer.
-export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail}){
+export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail,mini=false}){
   const map=new GLMap({
     container:el,center:view?.center||point(location),zoom:view?.zoom??13,
     minZoom:2,maxZoom:19,dragRotate:false,touchPitch:false,pitchWithRotate:false,
     style:'https://tiles.openfreemap.org/styles/'+(dark?'dark':'liberty'),
     pixelRatio:Math.min(devicePixelRatio||1,1.5),fadeDuration:0,
-    renderWorldCopies:false,refreshExpiredTiles:true,
+    renderWorldCopies:false,refreshExpiredTiles:true,scrollZoom:!mini,
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new NavigationControl({showCompass:false}),'top-left');
-  map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
+  if(!mini)map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
   let alive=true,initialized=false,ready=false,selected=null,popup=null,highlight=null;
-  let records=new Map(),currentList=[],pendingFocus=null,lastFingerprint='';
+  let records=new Map(),currentList=[],pendingFocus=null,lastFingerprint='',miniMarker=null,gpsMarker=null;
   const stops=[],size=new ResizeObserver(()=>{if(alive)map.resize()});
   size.observe(el);
-  const timer=setTimeout(()=>{if(alive&&!ready)fail()},15000);
+  const timer=setTimeout(()=>{if(alive&&!ready)fail()},mini?6500:15000);
   function markReady(){
     if(!alive||ready||!initialized)return;
     ready=true;clearTimeout(timer);status('ready');
@@ -64,7 +65,17 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
     if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){map.easeTo({...opts,duration:0});show()}
     else {map.once('moveend',show);map.easeTo({...opts,duration:420})}
   }
+  function showUser(coords,recenter=true){
+    if(!gpsMarker)gpsMarker=new Marker({element:userPin()}).setLngLat(point(coords)).addTo(map);
+    else gpsMarker.setLngLat(point(coords));
+    if(recenter){clearSelection();map.jumpTo({center:point(coords),zoom:16});}
+  }
+  function centerOn(coords,zoom=16){clearSelection();map.jumpTo({center:point(coords),zoom})}
   function update(list){
+    if(mini){
+      miniMarker?.remove();miniMarker=list[0]?new Marker({element:shopPin(list[0])}).setLngLat(point(list[0])).addTo(map):null;
+      return;
+    }
     currentList=list;records=new Map(list.map(b=>[String(b.id),b]));
     if(selected!=null&&!records.has(String(selected)))clearSelection();
     if(pendingFocus&&!records.has(String(pendingFocus.b.id)))pendingFocus=null;
@@ -120,7 +131,7 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
     map.addLayer({id:'atti-shops',source:'atti-places',type:'circle',paint:{
       'circle-radius':5,'circle-color':['get','color'],'circle-stroke-width':1.25,'circle-stroke-color':'#fff'
     }});
-    initialized=true;plotRoute();update(currentList);
+    initialized=true;if(mini)return;plotRoute();update(currentList);
     if(pendingFocus)select(pendingFocus.b,pendingFocus.animate);
     map.on('click',e=>{
       const {x,y}=e.point;
@@ -134,8 +145,8 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
       if(nearest)choose(nearest,true);
     });
   });
-  return {update,select,clearSelection,
+  return {update,select,clearSelection,showUser,centerOn,
     view:()=>({center:map.getCenter().toArray(),zoom:map.getZoom()}),
-    destroy(){alive=false;clearTimeout(timer);size.disconnect();clearSelection();stops.forEach(s=>s.remove());map.remove()}
+    destroy(){alive=false;clearTimeout(timer);size.disconnect();clearSelection();miniMarker?.remove();gpsMarker?.remove();stops.forEach(s=>s.remove());map.remove()}
   };
 }

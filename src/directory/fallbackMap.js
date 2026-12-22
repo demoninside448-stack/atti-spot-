@@ -2,17 +2,18 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {groupOf} from './categories';
 import {roadsFor} from './roads';
+import {shopPin,userPin} from './mapMarkers';
 
 // This module and its renderer run only if online maps are disabled or unavailable.
-export function startMap({el,location,offline,view,dark,trail,choose,popupEl,status}){
-  const m=L.map(el,{minZoom:3,maxZoom:20,preferCanvas:true})
+export function startMap({el,location,offline,view,dark,trail,choose,popupEl,status,mini=false}){
+  const m=L.map(el,{minZoom:3,maxZoom:20,preferCanvas:true,scrollWheelZoom:!mini})
     .setView(view?[view.center[1],view.center[0]]:[location.lat,location.lng],view?Math.round(view.zoom+1):14);
   const point=b=>[b.lat,b.lng];
   const size=new ResizeObserver(()=>m.invalidateSize({pan:false}));size.observe(el);
   m.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
-  L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
+  if(!mini)L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
   const dots=L.layerGroup().addTo(m);
-  let active=true,cleanup,selected=null,pin=null;
+  let active=true,cleanup,selected=null,pin=null,gpsMarker=null;
   function clearSelection(){
     selected=null;m.stop();pin?.remove();pin=null;m.closePopup();
   }
@@ -27,10 +28,20 @@ export function startMap({el,location,offline,view,dark,trail,choose,popupEl,sta
       m.once('moveend',show);m.flyTo(point(b),Math.max(18,m.getZoom()),{duration:.42});
     }else{m.setView(point(b),Math.max(18,m.getZoom()),{animate:false});show()}
   }
+  function showUser(coords,recenter=true){
+    if(!gpsMarker)gpsMarker=L.marker(point(coords),{interactive:false,zIndexOffset:1200,icon:L.divIcon({className:'atti-marker-wrap',html:userPin(),iconSize:[20,20],iconAnchor:[10,10]})}).addTo(m);
+    else gpsMarker.setLatLng(point(coords));
+    if(recenter){clearSelection();m.setView(point(coords),17,{animate:false})}
+  }
+  function centerOn(coords,zoom=16){clearSelection();m.setView(point(coords),zoom+1,{animate:false})}
   function update(list){
     if(selected!=null&&!list.some(b=>b.id===selected))clearSelection();
     dots.clearLayers();
     for(const b of list){
+      if(mini){
+        L.marker(point(b),{interactive:false,icon:L.divIcon({className:'atti-marker-wrap',html:shopPin(b),iconSize:[24,24],iconAnchor:[12,12]})}).addTo(dots);
+        continue;
+      }
       L.circleMarker(point(b),{color:'#fff',weight:1.3,radius:5,fillColor:groupOf(b).color,fillOpacity:1})
         .on('click',()=>choose(b,true)).addTo(dots);
     }
@@ -65,6 +76,6 @@ export function startMap({el,location,offline,view,dark,trail,choose,popupEl,sta
       status('local');
     }).catch(()=>{if(active)status('pins')});
   }else status('pins');
-  return {update,select,clearSelection,view:()=>({center:[m.getCenter().lng,m.getCenter().lat],zoom:m.getZoom()-1}),
+  return {update,select,clearSelection,showUser,centerOn,view:()=>({center:[m.getCenter().lng,m.getCenter().lat],zoom:m.getZoom()-1}),
     destroy(){active=false;size.disconnect();cleanup?.();m.remove()}};
 }

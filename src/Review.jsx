@@ -7,12 +7,11 @@ export function useRecent(b){
  const {patch}=usePlan(),{location}=useAppLocation()
  useEffect(()=>{if(b&&b.locationId===location.id)patch(s=>({recent:[{id:b.id,b},...(s.recent||[]).filter(x=>x.id!==b.id)].slice(0,12)}))},[b?.id,location.id])
 }
-export function PlaceInfo({b,food}){
+export function PlaceInfo({b}){
  const {patch,rows,update}=usePlan(),{location}=useAppLocation(),[msg,set]=useState('')
  const dates=Object.entries(b.dates||{}).filter(([,value])=>value)
- return <div className="venue-tools">
+ return <div className="venue-tools venue-card">
  {b.locationId===location.id&&b.source!=='Demo'&&Number.isFinite(b.lat)&&Number.isFinite(b.lng)&&<div>{rows.some(r=>r.b.id===b.id)?<Link to="/bucket">View bucket</Link>:<button className="chip" onClick={()=>update([...rows,{b,d:{id:'stop-'+b.id,name:'Visit only',price:0,visit:true},qty:1}])}>+ Add place to bucket</button>}</div>}
- {food&&<LocalMenu b={b}/>}
  {dates.length>0&&<details><summary>Last updated</summary>{dates.map(([k,v])=><p key={k}>{k} · {v}</p>)}</details>}
  <details><summary>Report incorrect information</summary><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.target);const r={name:b.name,id:Date.now(),reason:f.get('reason'),note:f.get('note')};patch(s=>({reports:[r,...(s.reports||[])]}));set('Saved to Local review on this device only.');e.target.reset()}}>
  <select className="sort" aria-label="Issue" name="reason">{['Price','Hours','Location','Permanently closed','Dish unavailable','Other'].map(x=><option key={x}>{x}</option>)}</select>
