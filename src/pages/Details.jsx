@@ -7,52 +7,75 @@ import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { manualDishes } from '../directory/manualData.js';
 import { dishIllustration } from '../directory/dishImages.js';
-import { Photo, StatusBadge } from '../components/Cards.jsx';
+import {Save} from '../Planner';
+import {categoryById} from '../directory/categories';
+import './venue.css';
+const art=import.meta.glob('../assets/heroes/*.webp',{eager:true,import:'default'});
+const styles={cafe:['Cafes','Cafe'],gaming:['Gaming','Gaming'],theatre:['Theatres','Cinema'],park:['Parks','Park'],tourist:['Hangout','Attraction'],'hangout-other':['Hangout','Hangout'],bakery:['Cafes','Bakery'],juice:['Cafes','Juice shop'],sweets:['Food','Sweet shop'],'ice-cream':['Cafes','Ice cream']};
+const paths={pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',phone:'M3 4q0-2 2-2h3l2 6-3 2q2 5 7 7l2-3 6 2v3q0 2-2 2A17 17 0 0 1 3 4Z',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',menu:'M4 3v6q3 4 6 0V3M7 3v18M18 21V3q-5 4-4 11h4'};
+function Icon({name}){return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>}
+
 import { NotFound } from './Static.jsx';
 
 export default function Details() {
   const { location } = useAppLocation(); const dir = useDirectory(); const nav = useNavigate();
   const { id } = useParams(); const route = useLocation();
-  const [tab, setTab] = useState(route.state?.openMenu ? 'Menu' : 'Overview');
+  const [broken,setBroken]=useState(null);
   const b = dir.getById(id);
   useRecent(b);
   if (!b) return (dir.status === 'loading' || (id?.startsWith('ir-') && dir.foodStatus === 'loading')) ? <section className="container page"><p className="empty">Loading...</p></section> : <NotFound />;
   const menu = dishesFor(b.locationId===location.id?dir.dishes:manualDishes, b.id);
-  const nv = <span className="notv">Not available</span>;
-  const city = locations.find((l) => l.id === b.locationId)?.name;
-  const osmUrl = b.source === 'OpenStreetMap' ? `https://www.openstreetmap.org/${b.sourceId}` : null;
-  const safeSite = /^https?:\/\//i.test(b.website || '') ? b.website : null;
-  return (
-    <section className="container page detail-page">
-      <button className="chip" onClick={() => nav(-1)}>← Back</button>
-      {b.locationId !== location.id && <p className="notice">This place is in {city}. Your selected location is {location.name}.</p>}
-      <div className="detail-hero">
-        {!b.image && !b.images?.length && menu.some(dishIllustration) ? <div className="photo cover"><img alt="Illustrative menu dish" src={dishIllustration(menu.find(d=>d.name==='Mutton Biryani')) || menu.map(dishIllustration).find(Boolean)} /><span className="illustrative-label">Menu illustration</span></div> : <Photo item={b} className="cover" />}
-        <div className="detail-title"><h1>{b.name}</h1><StatusBadge b={b}/>
-          <p>{categoryLabels(b).join(' · ')}{b.cuisine ? ` · cuisine: ${b.cuisine.replace(/;/g, ', ')}` : ''}</p>
+  const city=locations.find(l=>l.id===b.locationId)?.name;
+  const food=categoryById[b.primaryCategory]?.group==='food';
+  const [banner,label]=styles[b.primaryCategory]|| (food?['Restaurants','Restaurant']:['Shopping','Shop']);
+  const address=b.address||b.locality||city;
+  const phone=n=>'tel:'+(b.source==='Manual'&&/^\d{10}$/.test(n)?'+91':'')+n;
+  const real=b.image||b.images?.[0];
+  const illustration=food&&banner==='Restaurants'&&dishIllustration(menu.find(d=>d.name==='Chicken Biryani'));
+  const actual=real&&real!==broken;
+  const image=actual?real:illustration||art['../assets/heroes/'+banner+'.webp'];
+  const map=Number.isFinite(b.lat)&&Number.isFinite(b.lng)&&'https://www.openstreetmap.org/?mlat='+b.lat+'&mlon='+b.lng+'#map=18/'+b.lat+'/'+b.lng;
+  const google=b.mapsUrl?.startsWith('https://maps.app.goo.gl/')&&b.mapsUrl;
+  const site=/^https?:\/\//i.test(b.website||'')&&b.website;
+  const info=<>
+    {b.description&&<p>{b.description}</p>}
+    {['facilities','offers'].map(k=>b[k]?.length>0&&<p key={k}><strong>{k==='offers'?'Offers':'Facilities'}</strong><br/>{b[k].join(' · ')}</p>)}
+    {!!b.images?.length&&<div className="grid">{b.images.map(src=><img key={src} src={src} width="100%" alt={b.name}/>)}</div>}
+  </>;
+  const about=b.description||b.images?.length||b.offers?.length||b.facilities?.length;
+  return <section className="venue" key={id}>
+    {b.locationId!==location.id&&<p className="notice">This place is in {city}. Your selected location is {location.name}.</p>}
+    <header className="venue-hero">
+      <img src={image} alt="" onError={()=>setBroken(real)}/>
+      <div className="venue-copy">
+        <button className="venue-back" onClick={()=>route.key==='default'?nav(food?'/restaurants':'/hangout'):nav(-1)}>← Back</button>
+        <h1>{b.name}</h1>
+        <p>{b.source==='Demo'?'Demo · ':''}{b.cuisine?.replace(/;/g,' · ')||categoryLabels(b).join(' · ')}</p>
+        {address&&<div className="venue-address"><Icon name="pin"/>{address}</div>}
+        <div className="venue-actions">
+          {menu.length>0?<button onClick={()=>document.getElementById('venue-menu').scrollIntoView()}><Icon name="menu"/>View menu</button>:map&&b.source!=='Demo'?<a href={google||map} target="_blank" rel="noreferrer"><Icon name="pin"/>View map</a>:null}
+          {b.phone&&<a href={phone(b.phone)}><Icon name="phone"/>Call</a>}
+          <Save b={b}/>{menu.length>0&&<button className="venue-jump" onClick={()=>document.getElementById("venue-details").scrollIntoView()}>Details</button>}
         </div>
       </div>
-      <PlaceInfo b={b}/><div className="info">
-        <div><b>Address</b><br />{b.address || b.locality || nv}</div>
-        <div><b>Phone</b><br />{b.phone ? [b.phone, b.alternatePhone].filter(Boolean).map(number => (
-          <a key={number} style={{display:'block', lineHeight:2}} href={'tel:' + (b.source === 'Manual' && /^\d{10}$/.test(number) ? '+91' : '') + number}>{number}</a>
-        )) : nv}</div>
-        <div><b>Opening hours</b><br />{b.openingHours || nv}</div>
-        <div><b>Website</b><br />{safeSite ? <a href={safeSite} target="_blank" rel="noopener noreferrer">{safeSite}</a> : nv}</div>
-      </div>
-      {b.mapsUrl?.startsWith('https://maps.app.goo.gl/') && (
-        <a className="btn" target="_blank" rel="noopener noreferrer" href={b.mapsUrl}>Open in Google Maps</a>
-      )}
-      {b.source === 'IndiaRestros' && b.sourceUrl && <p><a href={b.sourceUrl} target="_blank" rel="noopener noreferrer">Restaurant data: IndiaRestros</a> · <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">Data sources and licences</a></p>}
-      <p><a target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/?mlat=${b.lat}&mlon=${b.lng}#map=18/${b.lat}/${b.lng}`}>View location on OpenStreetMap</a></p>
-      <div className="tabs" role="tablist">
-        {['Overview', 'Menu', 'Photos'].map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}
-      </div>
-      {tab === 'Overview' && <div><h2>About</h2><p>{b.description || 'No description available.'}</p>
-        <p className="small muted">Source: {b.source}{osmUrl && <> (<a href={osmUrl} target="_blank" rel="noopener noreferrer">{b.sourceId}</a>)</>}. Status: {b.verificationStatus}.
-          {b.updatedAt ? ` Last fetched or updated: ${new Date(b.updatedAt).toLocaleString()}.` : ''} Information may be incomplete or out of date.</p></div>}
-      {tab === 'Menu' && (menu.length ? <RestaurantMenu key={b.id} business={b} menu={menu}/> : <p className="empty">No menu or price data is available from the source.</p>)}
-      {tab === 'Photos' && (b.images?.length ? <div className="grid">{b.images.map(src=><img key={src} src={src} width="100%" alt={b.name}/>)}</div> : <p className="empty">No restaurant photos available.</p>)}
-    </section>
-  );
+      {!actual&&<small>{illustration?'Menu illustration':'Category illustration'}</small>}
+    </header>
+    <div className={'venue-body'+(!menu.length&&!about?' single':'')}>
+      {(menu.length>0||!!about)&&<div className="venue-panel" id="venue-menu">
+        {menu.length>0?<RestaurantMenu key={id} business={b} menu={menu}/>:<h2>About this {label.toLowerCase()}</h2>}
+        {info}
+      </div>}
+      <aside className="venue-panel" id="venue-details"><h2>{label} details</h2>
+        {address&&<div className="venue-row"><Icon name="pin"/><div><strong>Address</strong>{address}
+          {b.source!=='Demo'&&<div>{google&&<a href={google} target="_blank" rel="noreferrer">Google Maps ↗ </a>}{map&&<a href={map} target="_blank" rel="noreferrer">OpenStreetMap ↗</a>}</div>}</div></div>}
+        {b.phone&&<div className="venue-row"><Icon name="phone"/><div><strong>Phone</strong>{[b.phone,b.alternatePhone].filter(Boolean).map(n=><div key={n}><a href={phone(n)}>{n}</a></div>)}</div></div>}
+        {(b.openingHours||b.phone)&&<div className="venue-row"><Icon name="clock"/><div><strong>Opening hours</strong>{b.openingHours||'Call to confirm hours'}</div></div>}
+        {site&&<p><a href={site} target="_blank" rel="noreferrer">Visit website ↗</a></p>}
+        <PlaceInfo key={id} b={b} food={food}/>
+        <details><summary>Listing source</summary><p>{b.source} · {b.ownerVerified?'Confirmed by owner':b.verificationStatus} {b.updatedAt}</p>
+        {b.source==='OpenStreetMap'&&<a href={'https://www.openstreetmap.org/'+b.sourceId}>OpenStreetMap</a>}</details>
+        {b.source==='IndiaRestros'&&<p><a href={b.sourceUrl}>Restaurant data: IndiaRestros</a> · <a href="https://indiarestros.com/sources">Sources and licences</a></p>}
+      </aside>
+    </div>
+  </section>
 }

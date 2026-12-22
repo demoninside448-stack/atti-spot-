@@ -51,12 +51,12 @@ export default function RestaurantMenu({business, menu}) {
         {items.map(d=>{
           const qty=rows.find(r=>r.d.id===d.id&&r.b.id===business.id)?.qty||0;
           return <article className={'restaurant-menu-item'+(qty?' selected':'')} key={d.id}>
-            <MenuPhoto dish={d}/>
+            {(d.image||d.images?.length||dishIllustration(d))&&<MenuPhoto dish={d}/>}
             <div className="restaurant-menu-info">
               <Link className="restaurant-menu-name" to={'/compare?name='+encodeURIComponent(d.name)}>{d.name}</Link>
               <span className={'restaurant-menu-diet '+(d.diet||'unknown')}><i aria-hidden="true"/>{dietLabels[d.diet]||'Diet not verified'}</span>
               <div className="restaurant-menu-bottom">
-                <span className={'restaurant-menu-price'+(d.price==null?' muted':'')}>{d.price==null?'Price not verified':<>{money(d.price)}{(d.source==='Personal note'||d.source==='Demo')&&<small>Estimate</small>}</>}</span>
+                {d.price!=null&&<span className={'restaurant-menu-price'+(d.price==null?' muted':'')}>{d.price==null?'Price not verified':<>{money(d.price)}{(d.source==='Personal note'||d.source==='Demo')&&<small>Estimate</small>}</>}</span>}
                 {sameLocation&&<button type="button" className="restaurant-menu-add" aria-label={qty?`Add another ${d.name} (${qty} in bucket)`:`Add ${d.name} to bucket`} onClick={()=>add(d,business)}>{qty?<>+ Add <span>{qty}</span></>:'+ Bucket'}</button>}
               </div>
             </div>

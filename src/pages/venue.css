@@ -1,0 +1,54 @@
+.venue{overflow-wrap:anywhere;--peach:#ffa463}
+.venue-hero{position:relative;isolation:isolate;background:#201915;color:white}
+.venue-hero>img,.venue-hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.venue-hero>img{left:auto;width:64%;object-position:center 53%}
+.venue-hero:before{content:"";z-index:-1;background:linear-gradient(90deg,#201915 36%,#201915e0 45%,transparent 77%),linear-gradient(0deg,#140c0744,transparent)}
+.venue-copy,.venue-body{width:min(94%,1480px);margin:auto}
+.venue-copy{padding:22px 1% 38px}
+.venue-copy h1{margin:18px 0 8px;font-size:clamp(2rem,3.6vw,3.9rem);max-width:60%;line-height:1.1;letter-spacing:-.04em;color:white}
+.venue-copy p{margin:12px 0;font-size:1.12rem;max-width:53%}
+.venue-address,.venue-actions,.venue-actions>*{display:flex;align-items:center;gap:10px}
+.venue-address{max-width:52%;line-height:1.45}
+.venue svg{flex:none}
+.venue-address svg{color:var(--peach)}
+.venue-actions{flex-wrap:wrap;margin-top:25px}
+.venue-actions>*{font:inherit;font-weight:700;text-decoration:none;border:1px solid #ffffffaa;color:white;background:#15110e99;cursor:pointer;border-radius:11px;padding:12px 20px;min-height:46px}
+.venue-actions>:first-child,.venue-actions>*:hover,.venue-actions>[aria-pressed=true]{background:var(--peach);border-color:var(--peach);color:#25170e}
+.venue-back{background:none;border:none;color:#eee;padding:3px 0;cursor:pointer;font:inherit}
+.venue-hero>small{position:absolute;right:12px;bottom:8px;background:#100b088c;padding:4px 8px;border-radius:6px;font-size:11px}
+.venue-body{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);align-items:start;gap:20px;padding:22px 0 80px}
+.venue-body.single{display:block;max-width:800px}
+.venue-panel{background:var(--surface);border:1px solid var(--border);padding:clamp(14px,1.5vw,24px);border-radius:19px;min-width:0;line-height:1.55;scroll-margin-top:calc(var(--header-height) + 12px)}
+.venue-panel h2,.venue-panel .restaurant-menu-top{margin:0 0 8px;line-height:1.25}
+.venue-panel .restaurant-menu-filters{background:var(--surface)}
+.venue-panel .restaurant-menu-item{padding:0;overflow:hidden;align-items:stretch;box-shadow:none}
+.venue-panel .restaurant-menu-photo{height:100%;width:100%;border-radius:0;aspect-ratio:auto;position:relative}
+.venue-panel .restaurant-menu-photo img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+.venue-panel .restaurant-menu-info{padding:14px 9px 14px 0;justify-content:center}
+.venue-panel .restaurant-menu-info:only-child{grid-column:1/-1;padding:15px}
+.venue-panel .restaurant-menu-add{margin:0;width:auto;padding:8px 14px;background:transparent;color:var(--accent)}
+.venue-panel .restaurant-menu-add:hover{background:var(--accent);color:var(--accent-ink)}
+.venue-row{display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+.venue-row svg{margin-top:4px}.venue-row strong{display:block;margin-bottom:4px}
+.venue-row a{display:inline-block;padding:3px 6px 3px 0;color:var(--accent);text-decoration:none}
+.venue-row a:hover{text-decoration:underline}
+.venue-panel details{padding:12px 0;font-size:.91rem}
+.venue-panel summary{cursor:pointer}
+.venue-tools{margin-top:16px}
+.venue-tools form{display:grid;gap:8px;margin-top:12px}
+.venue-tools form>*{min-width:0;max-width:100%}
+@media(max-width:1090px){.venue-panel .restaurant-menu-grid{grid-template-columns:1fr}}
+@media(max-width:800px){
+.venue-body{grid-template-columns:1fr;gap:14px;padding-top:14px}
+.venue-hero>img{width:100%;height:235px}
+.venue-hero:before{background:linear-gradient(0deg,#201915 calc(100% - 235px),transparent calc(100% - 72px))}
+.venue-copy{padding:12px 2% 32px}
+.venue-back{background:#17110de0;padding:7px 12px;border-radius:18px}
+.venue-copy h1{margin-top:128px;font-size:1.85rem}
+.venue-copy h1,.venue-copy p,.venue-address{max-width:none}
+.venue-actions{gap:6px;margin-top:18px}
+.venue-actions>*{padding:10px 11px;font-size:.88rem;gap:5px}
+.venue-hero>small{top:16px;bottom:auto}
+.venue-panel .restaurant-menu-item{min-height:135px}
+}
+@media(min-width:801px){.venue-actions .venue-jump{display:none}} .venue-actions .chip{min-height:46px;padding:10px 13px;border:1px solid #ffffffaa;color:white;background:#241d19}.venue-actions .chip[aria-pressed=true]{background:var(--peach);color:#201915}
