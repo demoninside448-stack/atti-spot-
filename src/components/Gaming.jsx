@@ -39,6 +39,7 @@ function GamingCard({b,selected,sample}){
       <h2>{b.name}</h2>
       <p className="muted small">📍 {b.locality||b.address||'Location not listed'}</p>
       {consoles.length?<div className="gaming-tags">{consoles.map(c=><span className={'gaming-tag'+(selected===c.id?' selected':'')} key={c.id}>{c.id}</span>)}</div>:<p className="muted small">Consoles not confirmed</p>}
+      {!!b.facilities?.length&&<p className="small muted">{b.facilities.join(' · ')}</p>}
       <StatusBadge b={b}/>
     </div><span className="gaming-chevron" aria-hidden="true">›</span>
   </Link>;
@@ -73,6 +74,7 @@ export function GamingConsoleList({business,sample=false}){
   const consoles=consolesFor(business);
   return <section className="gaming-console-panel" aria-label="Available consoles">
     <h2>Available consoles</h2>
+    {!!business.facilities?.length&&<div className="gaming-tags">{business.facilities.map(f=><span className="gaming-tag" key={f}>{f}</span>)}</div>}
     {consoles.length?<div className="gaming-list">{consoles.map(c=><Link key={c.id} to={consoleLink(business,c.id,sample)} className="gaming-list-card gaming-console-card" aria-label={'View '+consoleName(c.id)}>
       <div className="gaming-thumbnail"><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} loading="lazy"/><small>Illustration</small></div>
       <div className="gaming-list-copy"><h3>{consoleName(c.id)}</h3><p className="small muted">{c.hourlyPrice===null?'Hourly price on enquiry':money(c.hourlyPrice)}</p><span className="gaming-cta">View games →</span></div>

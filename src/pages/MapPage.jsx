@@ -24,7 +24,7 @@ function popupEl(b) {
   const a = document.createElement('a'); a.href = '#/business/' + encodeURIComponent(b.id); a.className='popup-details';a.textContent = 'View details →'; d.append(a);
   if(b.source==='IndiaRestros' && b.sourceUrl) {
     const source=document.createElement('a'); source.href=b.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';
-    source.className='popup-source';source.textContent='Restaurant data: IndiaRestros';d.append(source);
+    source.className='popup-source';source.textContent='Data source';source.title='Restaurant data source: IndiaRestros';d.append(source);
   }
   return d;
 }
@@ -41,7 +41,7 @@ function PlaceRow({b,selected,onSelect,rowRef}) {
       <span className="map-place-arrow" aria-hidden="true">›</span>
     </button>
     <div className="map-place-meta">
-      {b.source==='IndiaRestros' && b.sourceUrl ? <a href={b.sourceUrl} target="_blank" rel="noopener noreferrer">IndiaRestros</a>
+      {b.source==='IndiaRestros' && b.sourceUrl ? <a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Data source</a>
         : <span>{b.source==='Demo'?'Demo':b.source==='Manual'?'Manually added':'OpenStreetMap'}</span>}
       {selected && <Link className="map-place-details" to={'/business/'+b.id}>View details →</Link>}
     </div>

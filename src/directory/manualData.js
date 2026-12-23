@@ -30,6 +30,8 @@ const raw = [
     "categories": [
       "theatre"
     ],
+    "screenCount": 1,
+    "theatreFacilities": {"airConditioning": "AC (listed)", "sound": "7.1 Dolby (listed)"},
     "address": "Ranipet, Bazaar Street, Attur, Tamil Nadu 636102",
     "lat": 11.59962,
     "lng": 78.60002,
@@ -48,6 +50,7 @@ const raw = [
     "categories": [
       "theatre"
     ],
+    "screenCount": 1,
     "address": "Padmalaya Complex, Attur Main Road, Attur, Tamil Nadu 636102",
     "lat": 11.60074,
     "lng": 78.59786,
@@ -66,6 +69,7 @@ const raw = [
     "categories": [
       "theatre"
     ],
+    "screenCount": 1,
     "address": "Padmalaya Complex, near Bus Stand, Attur, Tamil Nadu 636102",
     "lat": 11.60074,
     "lng": 78.59786,
@@ -83,6 +87,7 @@ const raw = [
     "categories": [
       "theatre"
     ],
+    "screenCount": 1,
     "address": "Marimuthu Road, Attur, Tamil Nadu 636102",
     "lat": 11.60089,
     "lng": 78.59736,
@@ -101,6 +106,7 @@ const raw = [
     "categories": [
       "theatre"
     ],
+    "screenCount": 1,
     "address": "Kesavalu Street, near Periyar Circle, Attur, Tamil Nadu 636102",
     "lat": 11.59844,
     "lng": 78.59728,
@@ -123,12 +129,14 @@ const raw = [
     "lng": 78.6006994,
     "mapsUrl": "https://maps.app.goo.gl/KqUasDdn5qDAuFE67",
     "phone": "8939797749",
-    "description": "Listed as a game store. Confirm on-site gaming availability, console types, hourly rates and opening hours directly.",
+    "description": "Gaming centre with PlayStation 2, PlayStation 4 and PlayStation 5. AC and multiplayer available. Contact the centre for game titles, hourly rates and opening hours.",
+    "consoles": ["PS2", "PS4", "PS5"],
+    "facilities": ["AC", "Multiplayer"],
     "source": "Manual",
     "locationId": "attur",
     "locality": "Attur",
     "verificationStatus": "unverified",
-    "updatedAt": "2026-12-18"
+    "updatedAt": "2026-12-23"
   }
 ];
 export const manualBusinesses = raw.map(normalizeBusiness);

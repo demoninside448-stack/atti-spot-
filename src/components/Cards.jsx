@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { categoryLabels, categoryById } from '../directory/index.js';
 import { useDirectory } from '../DirectoryContext.jsx';
+import {screenLabel} from '../directory/theatre.js';
 import { dishIllustration } from '../directory/dishImages.js';
 
 // Label comes from source + verification (text, not colour alone).
 const badgeFor = (b) => b.source==='Personal note'?['unverified','My estimate']:b.verificationStatus === 'verified' ? ['verified', 'Verified'] : b.source === 'Demo' ? ['demo', 'Demo']
-  : b.source === 'OpenStreetMap' ? ['osm', 'OpenStreetMap'] : b.source === 'IndiaRestros' ? ['osm', 'IndiaRestros'] : ['unverified', 'Manually added'];
+  : b.source === 'OpenStreetMap' ? ['osm', 'OpenStreetMap'] : b.source === 'IndiaRestros' ? ['osm', 'Directory listing'] : ['unverified', 'Manually added'];
 export const StatusBadge = ({ b }) => { const [cls, text] = badgeFor(b); return <span className={'badge ' + cls}>{text}</span>; };
 
 export function Photo({ item, className = '', icon, illustrativeSrc = null }) {
@@ -60,11 +61,11 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
       <Photo item={b} />
       <div className="card-b">
         <h3><Link to={'/business/' + b.id}>{b.name}</Link></h3>
-        <p className="muted">{label}{b.diet ? ' · ' + dietText[b.diet] : ''}</p>
+        <p className="muted">{label}{b.primaryCategory==='theatre'&&screenLabel(b.screenCount)?' · '+screenLabel(b.screenCount):''}{b.diet ? ' · ' + dietText[b.diet] : ''}</p>
         <Status b={b}/><p className="muted small">{b.locality || b.address || ''}</p>
         {!verified && <p className="small notv">Details not verified</p>}
         {b.source === 'IndiaRestros' && b.description && <p className="muted small">{b.description}</p>}
-        {b.source === 'IndiaRestros' && b.sourceUrl && <a className="small source-link" href={b.sourceUrl} target="_blank" rel="noopener noreferrer">Restaurant data: IndiaRestros</a>}
+        {b.source === 'IndiaRestros' && b.sourceUrl && <a className="small source-link" href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Data source</a>}
         <Save b={b}/>{b.rate!=null&&<span> ₹{b.rate} / {b.rateUnit}</span>}{onShowOnMap && <button className="chip" onClick={onShowOnMap}>📍 Show on map</button>}
       </div>
     </article>

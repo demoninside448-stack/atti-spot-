@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import {timing,totals,unique,norm,nearest,orderBy} from './src/logic.js'
+import {manualDishes} from './src/directory/manualData.js'
+import {groupDishes} from './src/directory/dishGroups.js'
+const t=new Date('2026-12-20T15:00:00Z')
+assert.equal(timing('09:00-21:00',t),'Closing soon · 30 min left')
+assert.equal(timing('09:00-22:00',t),'Open')
+assert.equal(timing('09:00-20:30',t),'Closed')
+assert.equal(timing('19:00-02:00',t),'Open')
+assert.equal(timing('24/7',t),'Open')
+assert.equal(timing(null,t),'Timing not verified')
+assert.equal(norm('சிக்கன் பிரியாணி'),norm('Chicken Biriyani'))
+assert.equal(norm('Parota'),norm('பரோட்டா'))
+const a={id:1,lat:11,lng:78},b={id:2,lat:11.05,lng:78}
+const rows=[{b:a,d:{price:125},qty:2},{b:a,d:{price:null},qty:1,estimate:70},{b,d:{price:null},qty:1}]
+assert.deepEqual(totals(rows),{subtotal:320,unknown:1,estimates:true})
+assert.deepEqual(unique(rows),[a,b])
+assert.deepEqual(nearest(a,[b,a]),[a,b])
+assert.deepEqual(orderBy([null,40,60],'high',a,x=>x),[60,40,null])
+assert.deepEqual(orderBy([null,40,60],'low',a,x=>x),[40,60,null])
+assert.equal(manualDishes.length,27);assert.equal(groupDishes(manualDishes).length,9)
+console.log('15 logic checks passed')
+import {bucketGroups,savePlan,loadPlan,clearBucket} from './src/logic.js'
+const byShop=bucketGroups(rows)
+assert.equal(byShop.length,2)
+assert.equal(byShop[0].subtotal,320)
+assert.equal(byShop[1].unknown,1)
+const savedPlan={id:123,rows,budget:1000,text:'test'}
+let data={rows,budget:1000,...savePlan({},savedPlan)}
+assert.equal(data.activePlanId,123)
+data={...data,...savePlan(data,{...savedPlan,id:456,budget:900})}
+assert.equal(data.plans.length,1);assert.equal(data.plans[0].id,123);assert.equal(data.plans[0].budget,900)
+const cleared={...data,...clearBucket()};assert.equal(cleared.rows.length,0);assert.equal(cleared.plans.length,1)
+const restored={...cleared,...loadPlan(data.plans[0])};assert.equal(restored.rows.length,3);assert.equal(restored.budget,900)
+assert.deepEqual(JSON.parse(JSON.stringify(restored)).rows,rows)
+console.log('11 bucket group, save, clear, reload checks passed')
+
+import {manualBusinesses} from './src/directory/manualData.js';
+import {normalizeBusiness} from './src/directory/normalize.js';
+import {consolesFor} from './src/directory/gaming.js';
+import {normalizeTheatre,todayMovies,upcomingMovies,dateInIndia,screenLabel,showTime} from './src/directory/theatre.js';
+const aj=manualBusinesses.find(b=>b.id==='aj-gaming-world-attur');
+assert.deepEqual(consolesFor(aj).map(c=>c.id),['PS2','PS4','PS5']);
+assert.deepEqual(aj.facilities,['AC','Multiplayer']);
+assert(consolesFor(aj).every(c=>c.games.length===0&&c.hourlyPrice===null));
+const cinemas=manualBusinesses.filter(b=>b.primaryCategory==='theatre');
+assert.equal(cinemas.length,5);
+assert(cinemas.every(b=>b.screenCount===1&&b.movieSchedule.length===0));
+assert.equal(screenLabel(1),'Single screen');
+assert.equal(screenLabel(null),null);
+assert.equal(normalizeBusiness({id:'other-town',categories:['theatre']}).screenCount,null);
+assert.equal(normalizeBusiness({id:'food',categories:['restaurant']}).screenCount,undefined);
+const clock=new Date('2026-12-22T19:15:00Z');
+assert.equal(dateInIndia(clock),'2026-12-23');
+const example=normalizeTheatre({screenCount:1,movieSchedule:[{title:'Morning Movie',date:'2026-12-23',shows:[{time:'10:00',price:100},{time:'09:00',price:null},{time:'28:00',price:120}]},{title:'Evening Movie',date:'2026-12-23',shows:[{time:'18:00',price:150}]},{title:'Yesterday',date:'2026-12-22',shows:[{time:'10:00',price:100}]},{title:'Invalid',date:'2026-02-31'}],upcomingMovies:[{title:'Next Movie',releaseDate:'2026-12-24'},{title:'Past',releaseDate:'2026-12-22'}]});
+assert.deepEqual(todayMovies(example,clock).map(m=>m.title),['Morning Movie','Evening Movie']);
+assert.deepEqual(todayMovies(example,clock)[0].shows,[{time:'09:00',price:null},{time:'10:00',price:100}]);
+assert.deepEqual(upcomingMovies(example,clock).map(m=>m.title),['Next Movie']);
+assert.equal(showTime('18:05'),'6:05 PM');
+assert.equal(showTime('00:00'),'12:00 AM');
+assert.equal(showTime('12:00'),'12:00 PM');
+console.log('16 gaming and single-screen programme checks passed');
