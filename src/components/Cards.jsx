@@ -1,10 +1,11 @@
-import {Status,Save} from '../Planner';
+import {Status,FavouriteStar} from '../Planner';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { categoryLabels, categoryById } from '../directory/index.js';
 import { useDirectory } from '../DirectoryContext.jsx';
 import {screenLabel} from '../directory/theatre.js';
 import { dishIllustration } from '../directory/dishImages.js';
+import { businessIllustration } from '../directory/businessImages.js';
 
 // Label comes from source + verification (text, not colour alone).
 const badgeFor = (b) => b.source==='Personal note'?['unverified','My estimate']:b.verificationStatus === 'verified' ? ['verified', 'Verified'] : b.source === 'Demo' ? ['demo', 'Demo']
@@ -22,7 +23,7 @@ export function Photo({ item, className = '', icon, illustrativeSrc = null }) {
       {src ? <img src={src} alt={(illustrative ? 'Illustrative photo of ' : '') + item.name} loading="lazy" decoding="async" onError={() => setFailed(list => [...list, src])} />
         : <div className="ph" role="img" aria-label={item.name + ' (no photo yet)'}><span>{fallback}</span><small>No photo yet</small></div>}
       <StatusBadge b={item} />
-      {illustrative && <span className="illustrative-label">AI illustration · Not actual dish photo</span>}
+      {illustrative && <span className="illustrative-label">{item.primaryCategory?'Illustration · Not actual place':'AI illustration · Not actual dish photo'}</span>}
     </div>
   );
 }
@@ -58,7 +59,7 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
   const verified = b.verificationStatus === 'verified';
   return (
     <article className={'card business-card' + (selected ? ' sel' : '')} data-category={b.primaryCategory}>
-      <Photo item={b} />
+      <Photo item={b} illustrativeSrc={businessIllustration(b)} />
       <div className="card-b">
         <h3><Link to={'/business/' + b.id}>{b.name}</Link></h3>
         <p className="muted">{label}{b.primaryCategory==='theatre'&&screenLabel(b.screenCount)?' · '+screenLabel(b.screenCount):''}{b.diet ? ' · ' + dietText[b.diet] : ''}</p>
@@ -66,7 +67,7 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
         {!verified && <p className="small notv">Details not verified</p>}
         {b.source === 'IndiaRestros' && b.description && <p className="muted small">{b.description}</p>}
         {b.source === 'IndiaRestros' && b.sourceUrl && <a className="small source-link muted" href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source</a>}
-        <Save b={b}/>{b.rate!=null&&<span> ₹{b.rate} / {b.rateUnit}</span>}{onShowOnMap && <button className="chip" onClick={onShowOnMap}>📍 Show on map</button>}
+        <FavouriteStar b={b}/>{b.rate!=null&&<span> ₹{b.rate} / {b.rateUnit}</span>}{onShowOnMap && <button className="chip" onClick={onShowOnMap}>📍 Show on map</button>}
       </div>
     </article>
   );

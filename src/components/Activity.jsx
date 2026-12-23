@@ -13,20 +13,20 @@ import PageHero from './PageHero.jsx';
 import cafePhoto from '../assets/cards/Cafes.webp';
 import cinemaPhoto from '../assets/cards/Theatres.webp';
 import parkPhoto from '../assets/cards/Parks.webp';
-import './activity.css';
+
 
 const photos={Cafes:cafePhoto,Theatres:cinemaPhoto,Parks:parkPhoto};
 function ActivityCard({b,tab,info,sample}){
   const actual=b.image||b.images?.[0];
   const [broken,setBroken]=useState(null);
   const real=actual&&actual!==broken;
-  const textOnly=tab==='Cafes'&&!real;
+
   const query=new URLSearchParams();
   if(tab==='Cafes')query.set('view','cafe');
   if(sample||b.source==='Demo')query.set('sample','1');
   const to='/business/'+encodeURIComponent(b.id)+(query.size?'?'+query:'');
-  return <Link className={'gaming-list-card'+(textOnly?' cafe-list-compact':'')} to={to} aria-label={'View '+b.name}>
-    <div className="gaming-thumbnail">{textOnly?<span className="cafe-list-mark" aria-hidden="true">☕</span>:<><img src={real?actual:photos[tab]} alt={real?b.name:ACTIVITY[tab].title+' illustration'} loading="lazy" decoding="async" onError={()=>setBroken(actual)}/>{!real&&<small>Illustration</small>}</>}</div>
+  return <Link className="gaming-list-card" to={to} aria-label={'View '+b.name}>
+    <div className="gaming-thumbnail"><><img src={real?actual:photos[tab]} alt={real?b.name:ACTIVITY[tab].title+' illustration'} loading="lazy" decoding="async" onError={()=>setBroken(actual)}/>{!real&&<small>Illustration</small>}</></div>
     <div className="gaming-list-copy">
       <h2>{b.name}</h2>
       <p className="muted small">📍 {b.locality||b.address||'Location not listed'}</p>
@@ -55,7 +55,7 @@ export function ActivityListing({tab}){
   const list=orderBy(filtered,sort,location,x=>x.info.rate,x=>x.b);
   return <section className="container page gaming-listing activity-listing">
     <PageHero kind={cfg.kind} title={cfg.title+' in '+location.name}/>
-    <Link className="gaming-back small" to="/hangout">← All activities</Link>
+    <Link className="gaming-back atti-action atti-back" to="/hangout">← All activities</Link>
     {sample&&<p className="gaming-sample-note small" role="status">Design preview · Sample listings only, not real places.</p>}
     <SearchBar label={cfg.search} placeholder={'Search '+cfg.search+'...'} value={q} onChange={v=>update('q',v,true)}/>
     <Chips options={cfg.filters} value={filter} onChange={v=>update('filter',v)}/>

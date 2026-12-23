@@ -2,15 +2,17 @@ import {PlaceInfo,useRecent} from '../Review';
 import RestaurantMenu from '../components/RestaurantMenu.jsx';
 import VenueMap from '../components/VenueMap.jsx';
 import { useState } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import BackButton from '../components/BackButton';
+import VenueGallery from '../components/VenueGallery';
+import { useParams, useLocation } from 'react-router-dom';
 import { dishesFor, categoryLabels, locations } from '../directory/index.js';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { manualDishes } from '../directory/manualData.js';
 import { dishIllustration } from '../directory/dishImages.js';
-import {Save} from '../Planner';
+import {FavouriteStar} from '../Planner';
 import {categoryById} from '../directory/categories';
-import './venue.css';
+
 import {GamingConsoleList} from '../components/Gaming.jsx';
 import TheatreProgramme from '../components/Theatre.jsx';
 import {ParkProgramme} from '../components/Activity.jsx';
@@ -25,9 +27,10 @@ function Icon({name}){return <svg aria-hidden="true" width="19" height="19" view
 import { NotFound } from './Static.jsx';
 
 export default function Details() {
-  const { location } = useAppLocation(); const dir = useDirectory(); const nav = useNavigate();
+  const { location } = useAppLocation(); const dir = useDirectory();
   const { id } = useParams(); const route = useLocation();
   const [broken,setBroken]=useState(null);
+  const [galleryOpen,setGalleryOpen]=useState(false);
   const params = new URLSearchParams(route.search);
   const b = gamingPreviewRecord(id,location,route.search) || dir.getById(id);
   const sample = params.get('sample')==='1' && (isGamingPreview(id)||b?.source==='Demo');
@@ -48,31 +51,32 @@ export default function Details() {
   const map=Number.isFinite(b.lat)&&Number.isFinite(b.lng)&&'https://www.openstreetmap.org/?mlat='+b.lat+'&mlon='+b.lng+'#map=18/'+b.lat+'/'+b.lng;
   const google=b.mapsUrl?.startsWith('https://maps.app.goo.gl/')&&b.mapsUrl;
   const site=/^https?:\/\//i.test(b.website||'')&&b.website;
+  const fallback=cafe||gaming||theatre||park?'/hangout?category='+(cafe?'Cafes':gaming?'Gaming':theatre?'Theatres':'Parks')+(sample?'&sample=1':''):food?'/restaurants':'/hangout';
   const info=<>
     {b.description&&<p>{b.description}</p>}
     {['facilities','offers'].map(k=>b[k]?.length>0&&<p key={k}><strong>{k==='offers'?'Offers':'Facilities'}</strong><br/>{b[k].join(' · ')}</p>)}
-    {!!b.images?.length&&<div className="grid">{b.images.map(src=><img key={src} src={src} width="100%" alt={b.name}/>)}</div>}
+
   </>;
-  const about=Boolean(b.description||b.images?.length||b.offers?.length||b.facilities?.length);
+  const about=Boolean(b.description||b.offers?.length||b.facilities?.length);
   return <section className={'venue'+(gaming?' gaming-venue':'')} key={id}>
     {b.locationId!==location.id&&<p className="notice">This place is in {city}. Your selected location is {location.name}.</p>}
     <header className="venue-hero">
-      <img src={image} alt="" onError={()=>setBroken(real)}/>
+      <img src={image} alt="" decoding="async" fetchPriority="high" onError={()=>setBroken(real)}/>
       <div className="venue-copy">
-        <button className="venue-back" onClick={()=>route.key==='default'?nav(cafe||gaming||theatre||park?'/hangout?category='+(cafe?'Cafes':gaming?'Gaming':theatre?'Theatres':'Parks')+(sample?'&sample=1':''):food?'/restaurants':'/hangout'):nav(-1)}>← Back</button>
+        <BackButton className="venue-back" to={fallback}/>
         <h1>{b.name}</h1>
         <p>{b.source==='Demo'?'Demo · ':''}{b.cuisine?.replace(/;/g,' · ')||categoryLabels(b).join(' · ')}{theatre&&screenLabel(b.screenCount)?' · '+screenLabel(b.screenCount):''}</p>
         {address&&<div className="venue-address"><Icon name="pin"/>{address}</div>}
         <div className="venue-actions">
           {theatre?<button onClick={()=>document.getElementById('venue-menu').scrollIntoView()}><Icon name="clock"/>View showtimes</button>:park?<button onClick={()=>document.getElementById('venue-menu').scrollIntoView()}>View activities</button>:menu.length>0||cafe?<button onClick={()=>document.getElementById('venue-menu').scrollIntoView()}><Icon name="menu"/>View menu</button>:map&&b.source!=='Demo'?<a href={google||map} target="_blank" rel="noreferrer"><Icon name="pin"/>View map</a>:null}
           {theatre&&map&&b.source!=='Demo'&&<a href={google||'https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lng} target="_blank" rel="noreferrer"><Icon name="pin"/>Directions</a>}{b.phone&&<a href={phone(b.phone)}><Icon name="phone"/>Call</a>}
-          {!sample&&<Save b={b}/>} {gaming&&<button className="venue-jump" onClick={()=>document.getElementById('venue-menu').scrollIntoView()}>View consoles</button>}{(menu.length>0||theatre||cafe||park)&&<button className="venue-jump" onClick={()=>document.getElementById("venue-details").scrollIntoView()}>Details</button>}
+          {!sample&&<FavouriteStar b={b}/>}<button type="button" className="venue-photos-trigger" onClick={()=>setGalleryOpen(true)}>Photos</button> {gaming&&<button className="venue-jump" onClick={()=>document.getElementById('venue-menu').scrollIntoView()}>View consoles</button>}{(menu.length>0||theatre||cafe||park)&&<button className="venue-jump" onClick={()=>document.getElementById("venue-details").scrollIntoView()}>Details</button>}
         </div>
       </div>
       {!actual&&<small>{illustration?'Menu illustration':'Category illustration'}</small>}
     </header>
     <div className={'venue-body'+(!menu.length&&!about&&!gaming&&!theatre&&!cafe&&!park?' single':'')}>
-      {cafe?<div className="venue-panel venue-menu-panel" id="venue-menu">{menu.length>0?<RestaurantMenu key={id} business={b} menu={menu} previewOnly={sample}/>:<section className="venue-panel"><h2>Menu</h2><p className="small muted">Menu items and prices have not been confirmed yet.{b.phone?' Call the cafe for the current menu.':''}</p></section>}{about&&<section className="venue-panel venue-about"><h2>About this cafe</h2>{info}</section>}</div>:park?<div className="venue-panel venue-menu-panel" id="venue-menu"><ParkProgramme business={b}/>{about&&<section className="venue-panel venue-about"><h2>About this park</h2>{info}</section>}</div>:theatre?<div className="venue-panel venue-menu-panel" id="venue-menu"><TheatreProgramme business={b}/>{about&&<section className="venue-panel venue-about"><h2>About this cinema</h2>{b.description&&<p>{b.description}</p>}{b.offers?.length>0&&<p><strong>Offers</strong><br/>{b.offers.join(' · ')}</p>}{!!b.images?.length&&<div className="grid">{b.images.map(src=><img key={src} src={src} width="100%" alt={b.name}/>)}</div>}</section>}</div>:(menu.length>0||!!about||gaming)&&<div className={menu.length?"venue-panel venue-menu-panel":"venue-panel"} id="venue-menu">
+      {cafe?<div className="venue-panel venue-menu-panel" id="venue-menu">{menu.length>0?<RestaurantMenu key={id} business={b} menu={menu} previewOnly={sample}/>:<section className="venue-panel"><h2>Menu</h2><p className="small muted">Menu items and prices have not been confirmed yet.{b.phone?' Call the cafe for the current menu.':''}</p></section>}{about&&<section className="venue-panel venue-about"><h2>About this cafe</h2>{info}</section>}</div>:park?<div className="venue-panel venue-menu-panel" id="venue-menu"><ParkProgramme business={b}/>{about&&<section className="venue-panel venue-about"><h2>About this park</h2>{info}</section>}</div>:theatre?<div className="venue-panel venue-menu-panel" id="venue-menu"><TheatreProgramme business={b}/>{about&&<section className="venue-panel venue-about"><h2>About this cinema</h2>{b.description&&<p>{b.description}</p>}{b.offers?.length>0&&<p><strong>Offers</strong><br/>{b.offers.join(' · ')}</p>}</section>}</div>:(menu.length>0||!!about||gaming)&&<div className={menu.length?"venue-panel venue-menu-panel":"venue-panel"} id="venue-menu">
         {gaming&&<GamingConsoleList business={b} sample={sample}/>}
         {menu.length>0?<RestaurantMenu key={id} business={b} menu={menu}/>:<h2>About this {label.toLowerCase()}</h2>}
         {menu.length>0?(about&&<section className="venue-panel venue-about"><h2>About this {label.toLowerCase()}</h2>{info}</section>):info}
@@ -87,6 +91,7 @@ export default function Details() {
         {(b.openingHours||b.phone)&&<div className="venue-card venue-row"><Icon name="clock"/><div><strong>Opening hours</strong>{b.openingHours||'Call to confirm hours'}</div></div>}
         {site&&<div className="venue-card"><a href={site} target="_blank" rel="noreferrer">Visit website ↗</a></div>}
         {!sample&&<PlaceInfo key={id} b={b}/>}
+        <VenueGallery key={id} business={b} menu={menu} open={galleryOpen} onOpenChange={setGalleryOpen}/>
         {b.source==='OpenStreetMap'&&<small className="venue-attribution"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>}
         {b.source==='IndiaRestros'&&<small className="venue-attribution">{b.sourceUrl&&<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source record</a>} · <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">Attribution</a></small>}
       </aside>

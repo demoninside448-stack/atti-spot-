@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
+import BackButton from '../components/BackButton';
 import { BRAND } from '../config.js';
 
-export const NotFound = () => <section className="container page"><h1>Page not found</h1><Link to="/">Go home</Link></section>;
+export const NotFound = () => <section className="container page"><h1>Page not found</h1><Link className="atti-action" to="/">Go home</Link></section>;
 
 export const About = () => (
-  <section className="container page narrow">
+  <section className="container page narrow"><BackButton/>
     <PageHero kind="about" title="About Us"/>
     <p>{BRAND.name} is a local discovery platform to help people explore restaurants, dishes and hangout places.</p>
     <p>We are starting with Attur, Salem district, Tamil Nadu, and will add verified local businesses gradually. Listings come from several sources. Demo records are clearly marked.</p>
@@ -25,7 +26,7 @@ export function Contact() {
   };
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
-    <section className="container page narrow">
+    <section className="container page narrow"><BackButton/>
       <PageHero kind="contact" title="Contact Us"/>
       <p className="muted">Have a question or want to list your restaurant? Write to us.</p>
       <p className="notice">Note: the form is not connected to any email or backend yet, so nothing is actually sent.</p>

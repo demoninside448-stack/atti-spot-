@@ -24,6 +24,7 @@ export default function Layout({ children }) {
             {links.map(([to, label]) => (
               <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>{label}</NavLink>
             ))}
+            <NavLink to="/favourites" className="favourites-nav" onClick={()=>setOpen(false)}><span aria-hidden="true">★</span> Favourites</NavLink>
           </nav>
         </div>
       </header>

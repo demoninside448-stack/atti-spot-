@@ -23,3 +23,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === windo
   if (document.readyState === 'complete') registerApp();
   else window.addEventListener('load', registerApp, {once:true});
 }
+
+import "./action-controls.css";

@@ -42,10 +42,10 @@ export function toBusiness(e, loc, fetchedAt) {
 
 const mem = new Map(), inflight = new Map();
 const key = (id) => `atti-spot:osm:v1:${id}`;
-export function readCache(id) {
-  if (mem.has(id) && Date.now() - mem.get(id).fetchedAtMs < TTL) return mem.get(id);
+export function readCache(id, {allowStale=false}={}) {
+  if (mem.has(id) && (allowStale||Date.now() - mem.get(id).fetchedAtMs < TTL)) return mem.get(id);
   try { const j = JSON.parse(localStorage.getItem(key(id)));
-    if (j && Array.isArray(j.items) && Date.now() - j.fetchedAtMs < TTL) { mem.set(id, j); return j; } } catch { /* no cache */ }
+    if (j && Array.isArray(j.items) && Number.isFinite(j.fetchedAtMs) && (allowStale||Date.now() - j.fetchedAtMs < TTL)) { mem.set(id, j); return j; } } catch { /* no cache */ }
   return null;
 }
 export function loadLocation(loc, { force = false } = {}) {

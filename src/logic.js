@@ -45,3 +45,13 @@ export function savePlan(data,plan){
 }
 export function loadPlan(plan){return {rows:plan.rows,budget:plan.budget??'',activePlanId:plan.id}}
 export function clearBucket(){return {rows:[],budget:'',activePlanId:null}}
+
+
+// Favourites are bookmarks, not ratings. Keep the original storage key
+// so previously saved places/dishes remain available after the UI change.
+export function toggleFavourite(items,b,d){
+  const id=d?.id||b.id;
+  return items.some(x=>x.id===id)
+    ?items.filter(x=>x.id!==id)
+    :[{id,b,d},...items];
+}

@@ -11,7 +11,7 @@ import categoryPhoto from '../assets/cards/Gaming.webp';
 import ps2 from '../assets/gaming/PS2.webp';
 import ps4 from '../assets/gaming/PS4.webp';
 import ps5 from '../assets/gaming/PS5.webp';
-import './gaming.css';
+
 
 const consolePhoto={PS2:ps2,PS4:ps4,PS5:ps5};
 const detailLink=(b,sample=false)=>'/business/'+encodeURIComponent(b.id)+(sample?'?sample=1':'');
@@ -55,7 +55,7 @@ export function GamingListing(){
   const list=all.filter(b=>matches(q,b.name,b.locality,b.address,gameSearch(b))&&(selected==='All'||consolesFor(b).some(c=>c.id===selected)));
   return <section className="container page gaming-listing">
     <PageHero kind="gaming" title={'Gaming in '+location.name}/>
-    <Link className="gaming-back small" to="/hangout">← All activities</Link>
+    <Link className="gaming-back atti-action atti-back" to="/hangout">← All activities</Link>
     {sample&&<p className="gaming-sample-note small" role="status">Design preview · Sample centres and games, not real listings.</p>}
     <SearchBar label="gaming centres or games" placeholder="Search centres or games..." value={q} onChange={v=>update('q',v,true)}/>
     <Chips options={CONSOLE_IDS} value={selected} onChange={v=>update('console',v)}/>
@@ -99,7 +99,7 @@ export function GamingConsolePage(){
   return <section className="container page gaming-console-page gaming-console-collection">
     <header className="gaming-compact-hero">
       <div className="gaming-compact-copy">
-        <Link className="gaming-back" to={detailLink(b,sample)}>← {b.name}</Link>
+        <Link className="gaming-back atti-action atti-back" to={detailLink(b,sample)}>← {b.name}</Link>
         <h1>{consoleName(c.id)}</h1>
         <p className="small muted">Hourly price · {c.hourlyPrice===null?'On enquiry':money(c.hourlyPrice)}</p>
         {phone&&<a className="btn" href={phone}>Call centre</a>}

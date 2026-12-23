@@ -34,7 +34,7 @@ export default function PageHero({kind, title, description, children}) {
   const file=photoName[kind];
   const photo=file&&(heroPhotos['../assets/heroes/'+file+'.webp']||photos['../assets/cards/'+file+'.webp']);
   return <div className={'page-hero scene-theme-'+kind+(photo?' page-hero--photo':'')}>
-    {photo&&<img className="page-hero-background" src={photo} alt="" aria-hidden="true" decoding="async"/>}
+    {photo&&<img className="page-hero-background" src={photo} alt="" aria-hidden="true" decoding="async" fetchPriority="high"/>}
     <div className="page-hero-copy">
       <h1>{title}</h1>
       {description && <p>{description}</p>}

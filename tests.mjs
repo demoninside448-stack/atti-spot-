@@ -143,3 +143,15 @@ for(const game of framed){
 }
 assert.equal(coverFrame(examplesFor('PS2')[0]),undefined);
 console.log('Cover crop geometry verified; source artwork preserved.');
+
+const {toggleFavourite}=await import('./src/logic.js');
+const fb={id:'favourite-place',locationId:'attur',name:'Example place'},fd={id:'favourite-dish',name:'Example dish'};
+let favourites=toggleFavourite([],fb);
+assert.equal(favourites.length,1);
+favourites=toggleFavourite(favourites,fb,fd);
+assert.equal(favourites.length,2);
+favourites=toggleFavourite(JSON.parse(JSON.stringify(favourites)),fb);
+assert.equal(favourites.length,1);
+assert.equal(favourites[0].id,fd.id);
+assert.equal(toggleFavourite(favourites,fb,fd).length,0);
+console.log('PASS favourite star toggle, legacy saved data and storage roundtrip');

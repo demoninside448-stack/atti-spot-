@@ -2,8 +2,9 @@ import {useContext,createContext,useState,useEffect,useRef} from 'react'
 import {Link,useNavigate,useLocation,useSearchParams} from 'react-router-dom'
 import {useAppLocation} from './LocationContext'
 import {useDirectory} from './DirectoryContext'
-import {km,timing,totals,unique,nearest,orderBy,norm,bucketGroups,savePlan,loadPlan,clearBucket} from './logic'
+import {km,timing,totals,unique,nearest,orderBy,norm,bucketGroups,savePlan,loadPlan,clearBucket,toggleFavourite} from './logic'
 import {dishIllustration} from './directory/dishImages'
+import BackButton from './components/BackButton'
 const C=createContext(null)
 export const usePlan=()=>useContext(C)
 export const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
@@ -25,11 +26,12 @@ export function Planner({children}){
  return <C.Provider value={{rows,update,add,patch,budget,saved,recent,custom,plans,reports,now,route,routeTo,offline,activePlanId}}>{warning&&<p role="alert">{warning}</p>}{children}{keyAlert&&keyAlert!==dismissed&&<aside role="alert" className="closing"><strong>{alerts.map(b=>b.name).join(', ')} closes soon</strong><p>Consider visiting first. Your stop order is unchanged.</p><Link to="/bucket" onClick={()=>dismiss(keyAlert)}>Review bucket</Link> <button className="chip" onClick={()=>dismiss(keyAlert)}>Continue anyway</button></aside>}</C.Provider>
 }
 export function Counter(){const {rows}=usePlan();return <Link className="basket" to="/bucket">Bucket · {rows.reduce((s,r)=>s+r.qty,0)}</Link>}
-export function Save({b,d}){
+export function FavouriteStar({b,d}){
  const {saved,patch}=usePlan(),{location}=useAppLocation()
  if(!b||b.locationId!==location.id)return null
- const id=d?.id||b.id,on=saved.some(x=>x.id===id)
- return <button className="chip" aria-pressed={on} onClick={()=>patch({saved:on?saved.filter(x=>x.id!==id):[{id,b,d},...saved]})}>{on?'Saved ✓':'Save'}</button>
+ const id=d?.id||b.id,on=saved.some(x=>x.id===id),name=d?.name||b.name
+ const label=on?'Remove '+name+' from favourites':'Add '+name+' to favourites'
+ return <button type="button" className="chip favourite-star" aria-pressed={on} aria-label={label} title={label} onClick={()=>patch(old=>({saved:toggleFavourite(old.saved||[],b,d)}))}><span aria-hidden="true">{on?'★':'☆'}</span></button>
 }
 export function Add({d,b}){
  const {add,rows}=usePlan(),{location}=useAppLocation()
@@ -51,15 +53,15 @@ export function Compare(){
  const list=orderBy(dir.dishes.filter(d=>norm(d.name)===norm(name)),sort,l,d=>d.price,d=>dir.getById(d.businessId))
  const entries=[...new Map(list.map(d=>[d.businessId,d])).values()]
  const photo=entries.map(dishIllustration).find(Boolean)
- return <section className="container page"><Link to="/food">← Continue exploring food</Link>
+ return <section className="container page"><BackButton to="/food"/>
  <div className="trail-head">{photo&&<img src={photo} alt="Dish illustration"/>}<div><h1>{name}</h1><p>{entries.length} listed places in {l.name} · Straight-line distance from town centre</p>{photo&&<small>Illustrative image</small>}</div></div>
- <div className="tools"><Sort value={sort} set={set}/><Link to="/bucket">Review bucket ({rows.length})</Link></div>
+ <div className="tools"><Sort value={sort} set={set}/><Link className="atti-action" to="/bucket">Review bucket ({rows.length})</Link></div>
  {!entries.length&&<p>No matching menus here.</p>}
  {entries.map(d=>{const b=dir.getById(d.businessId);if(!b)return null
  return <article className="panel" key={b.id}><div className="tools"><h3>{b.name}</h3><strong>{d.price==null?'Price not verified':(d.source==='Personal note'?'My estimate · ':'')+money(d.price)}</strong></div>
  <p>{d.diet||'Diet not verified'} · {Number.isFinite(km(l,b))?km(l,b).toFixed(1)+' km':'Distance unknown'} · {b.source==='Demo'?'Demo listing':b.source==='IndiaRestros'?(b.sourceUrl?<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source</a>:'Directory listing'):b.source}</p><Status b={b}/>
- <div className="tools"><Add d={d} b={b}/><Save d={d} b={b}/><Link to={'/business/'+b.id} state={{openMenu:true}}>More from this restaurant</Link>
- {b.phone&&<a href={'tel:'+b.phone}>Call</a>}{b.source!=='Demo'&&Number.isFinite(km(l,b))&&<a href={b.mapsUrl||'https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lng} target="_blank" rel="noreferrer">Directions ↗</a>}</div></article>})}</section>
+ <div className="tools compare-actions"><Add d={d} b={b}/><FavouriteStar d={d} b={b}/><Link className="atti-action" to={'/business/'+b.id} state={{openMenu:true}}>More from this restaurant</Link>
+ {b.phone&&<a className="atti-action" href={'tel:'+b.phone}>Call</a>}{b.source!=='Demo'&&Number.isFinite(km(l,b))&&<a className="atti-action" href={b.mapsUrl||'https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lng} target="_blank" rel="noreferrer">Directions ↗</a>}</div></article>})}</section>
 }
 function Share({text}){
  const [fallback,set]=useState(false),[msg,show]=useState('')
@@ -67,7 +69,7 @@ function Share({text}){
 }
 const input=v=>v===''?'':Math.max(0,Math.min(999999,Number(v)||0))
 export function Bucket(){
- const {location:l}=useAppLocation(),{rows,update,budget,plans,saved,recent,patch,routeTo,now,activePlanId}=usePlan(),nav=useNavigate()
+ const {location:l}=useAppLocation(),{rows,update,budget,plans,recent,patch,routeTo,now,activePlanId}=usePlan(),nav=useNavigate()
  const [msg,show]=useState(''),[open,toggle]=useState(false),[origin,start]=useState(l),[order,reorder]=useState(null),[busy,wait]=useState(false)
  const alive=useRef(false);useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);const stops=unique(rows),selected=order?.map(id=>stops.find(b=>b.id===id)).filter(Boolean)||stops
  const {subtotal,unknown,estimates}=totals(rows),remaining=Math.round((Number(budget)-subtotal)*100)/100,groups=bucketGroups(rows)
@@ -81,7 +83,7 @@ export function Bucket(){
  function change(i,obj){update(rows.map((r,j)=>i===j?{...r,...obj}:r).filter(r=>r.qty>0));reorder(null);show('')}
  const alerts=stops.filter(b=>timing(b.openingHours,now).startsWith('Clos'))
  function move(i,n){const ids=selected.map(b=>b.id);[ids[i],ids[n]]=[ids[n],ids[i]];reorder(ids)}
- return <section className="container page bucket-page"><div className="bucket-heading"><div><h1>My food bucket</h1><p className="muted small">Your plan in {l.name} · Saved automatically on this device</p></div><Link className="chip" to="/food">Continue exploring →</Link></div>
+ return <section className="container page bucket-page"><BackButton to="/food"/><div className="bucket-heading"><div><h1>My food bucket</h1><p className="muted small">Your plan in {l.name} · Saved automatically on this device</p></div><Link className="chip" to="/food">Continue exploring →</Link></div>
  {alerts.map(b=><p key={b.id} role="alert" className="notice-time">{b.name} · {timing(b.openingHours,now)}. Check before visiting. Your order is unchanged.</p>)}
  {rows.length===0?<div className="panel"><p>Pick a dish to start a plan in {l.name}.</p><Link className="btn" to="/food">Explore food</Link></div>:<>
  <div className="bucket-grid">
@@ -99,7 +101,7 @@ export function Bucket(){
  </div>})}
  <div className="bucket-shop-total"><span>{g.unknown?'Known subtotal':g.estimates?'Estimated subtotal':'Subtotal'}</span><strong>{money(g.subtotal)}</strong></div>
  </article>)}
- <div className="bucket-list-foot"><Link to="/food">+ Add more dishes</Link><small className="muted">Prices and store timings may change.</small></div>
+ <div className="bucket-list-foot"><Link className="atti-action" to="/food">+ Add more dishes</Link><small className="muted">Prices and store timings may change.</small></div>
  </div>
  <aside ref={wallet} className="bucket-wallet" aria-label="My wallet">
  <h2>My Wallet</h2>
@@ -127,5 +129,5 @@ export function Bucket(){
  {!rows.length&&<p role="status">{msg}</p>}
  {rows.length>0&&<button className="chip" onClick={()=>{if(confirm('Clear this bucket? Saved plans stay available.')){update([]);reorder(null);toggle(false);patch(clearBucket());show('')}}}>Clear bucket</button>}<h2>Saved plans</h2>{!plans.length&&<p>No saved plans in {l.name} yet.</p>}
  {plans.map(p=><div key={p.id} className="panel"><pre>{p.text}</pre><div className="tools"><button className="chip" onClick={()=>{if(rows.length&&!confirm('Replace your current bucket with this plan?'))return;update(p.rows);patch(loadPlan(p));reorder(null);toggle(false);show('Saved snapshot loaded');window.scrollTo(0,0)}}>Open & edit</button><Share text={p.text}/><button className="chip" onClick={()=>{if(confirm('Delete this saved plan? Your current bucket will stay.'))patch({plans:plans.filter(x=>x!==p),...(activePlanId===p.id?{activePlanId:null}:{})})}}>Delete</button></div></div>)}
- {[['Saved dishes & places',saved],['Recently viewed',recent]].map(([title,items])=><div key={title}><h2>{title}</h2>{items.map(x=><div className="tools panel" key={x.id}><Link to={x.d?'/compare?name='+encodeURIComponent(x.d.name):'/business/'+x.id}>{x.d?.name||x.b.name}{x.d?' · '+x.b.name:''}</Link><Save b={x.b} d={x.d}/></div>)}</div>)}</section>
+ <div><h2>Recently viewed</h2>{recent.map(x=><div className="tools panel" key={x.id}><Link to={'/business/'+x.b.id}>{x.b.name}</Link><FavouriteStar b={x.b}/></div>)}</div></section>
 }

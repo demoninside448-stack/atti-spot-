@@ -15,9 +15,17 @@ export function DirectoryProvider({ children }) {
   const [restaurantLive, setRestaurantLive] = useState({});
   const [restaurantState, setRestaurantState] = useState({id:null,status:'loading'});
   const [attempt, setAttempt] = useState(0);
+  const [disconnected,setDisconnected]=useState(()=>typeof navigator!=='undefined'&&navigator.onLine===false);
+  useEffect(()=>{
+    const update=()=>setDisconnected(navigator.onLine===false);
+    window.addEventListener('online',update);
+    window.addEventListener('offline',update);
+    return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)};
+  },[]);
+  const localOnly=offline||disconnected;
 
   useEffect(() => {
-    if(offline)return; let cancelled = false;
+    if(localOnly)return; let cancelled = false;
     const cached = readCache(location.id);
     if (cached && attempt === 0) { setLive((p) => ({ ...p, [location.id]: cached })); setState({ status: 'ok', error: '' }); return undefined; }
     setState({ status: 'loading', error: '' });
@@ -25,29 +33,29 @@ export function DirectoryProvider({ children }) {
       .then((r) => { if (!cancelled) { setLive((p) => ({ ...p, [location.id]: r })); setState({ status: 'ok', error: '' }); } })
       .catch((e) => { if (!cancelled) setState({ status: 'error', error: e.message || 'Could not load live data.' }); });
     return () => { cancelled = true; };
-  }, [location, attempt,offline]);
+  }, [location, attempt,localOnly]);
 
   useEffect(() => {
-    if (offline||location.id !== 'attur') return;
+    if (localOnly||location.id !== 'attur') return;
     let cancelled=false;
     setRestaurantState({id:location.id,status:'loading'});
     loadRestaurants(location,{force:attempt>0})
       .then(result => {if(!cancelled){setRestaurantLive(prev=>({...prev,[location.id]:result}));setRestaurantState({id:location.id,status:'ok'});}})
       .catch(() => {if(!cancelled)setRestaurantState({id:location.id,status:'error'});});
     return ()=>{cancelled=true;};
-  },[location,attempt,offline]);
+  },[location,attempt,localOnly]);
 
   const retry = useCallback(() => setAttempt((a) => a + 1), []);
   const value = useMemo(() => {
-    const here = live[location.id] || readCache(location.id);
+    const here = live[location.id] || readCache(location.id,{allowStale:localOnly});
     const restaurants = restaurantLive[location.id];
-    const osmStatus = offline?'disabled':here ? 'ok' : state.status === 'error' ? 'error' : 'loading';
-    const foodStatus = offline?'disabled':location.id !== 'attur' ? 'disabled' : restaurants ? 'ok' : restaurantState.id === location.id ? restaurantState.status : 'loading';
+    const osmStatus = localOnly?'disabled':here ? 'ok' : state.status === 'error' ? 'error' : 'loading';
+    const foodStatus = localOnly?'disabled':location.id !== 'attur' ? 'disabled' : restaurants ? 'ok' : restaurantState.id === location.id ? restaurantState.status : 'loading';
     const manual = byLocation(manualBusinesses, location.id);
     const real = mergePlaces(manual, here?.items || [], restaurants?.items || []);
     const hasLive = Boolean(here?.items?.length || restaurants?.items?.length);
     const waiting = osmStatus === 'loading' || foodStatus === 'loading';
-    const status = offline?'ok':(here||restaurants) ? 'ok' : waiting ? 'loading' : 'error';
+    const status = localOnly?'ok':(here||restaurants) ? 'ok' : waiting ? 'loading' : 'error';
     const usingDemo = !hasLive || (!waiting && !real.length); // private prototype only: immediate labelled sample pins
     const businesses = dedupe([...real, ...(usingDemo ? byLocation(demoBusinesses, location.id) : [])]).filter(b=>!shoppingPageCategories.includes(b.primaryCategory));
     const ids = new Set(businesses.map((b) => b.id));
@@ -58,10 +66,10 @@ export function DirectoryProvider({ children }) {
     for(const note of custom)if(ids.has(note.businessId)&&!dishes.some(d=>d.businessId===note.businessId&&norm(d.name)===norm(note.name)))dishes.push(note)
     const everything = dedupe([...businesses,...manualBusinesses, ...Object.values(live).flatMap(l=>l.items),
       ...Object.values(restaurantLive).flatMap(l=>l.items), ...demoBusinesses]);
-    return { status, error: state.error, retry, usingDemo, businesses, dishes, getById: (id) => byId(everything, id)||[...saved,...recent].find(x=>x.b.id===id)?.b,
+    return { status, disconnected, error: state.error, retry, usingDemo, businesses, dishes, getById: (id) => byId(everything, id)||[...saved,...recent].find(x=>x.b.id===id)?.b,
       osmStatus, foodStatus, foodCount:restaurants?.items.length || 0, foodCapped:restaurants?.capped || false,
       fetchedAt: here?.fetchedAt || restaurants?.fetchedAt || null, capped: !!here?.capped, radiusKm: RADIUS_M / 1000, max: MAX };
-  }, [live, state, restaurantLive, restaurantState, location.id, retry,offline,saved,recent,custom]);
+  }, [live, state, restaurantLive, restaurantState, location.id, retry,localOnly,disconnected,saved,recent,custom]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 export const useDirectory = () => { const v = useContext(Ctx); if (!v) throw new Error('useDirectory must be used inside DirectoryProvider'); return v; };

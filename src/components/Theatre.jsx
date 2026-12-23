@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {usePlan,money} from '../Planner.jsx';
 import {todayMovies,upcomingMovies,showTime,dateInIndia,screenLabel,THEATRE_FACILITIES} from '../directory/theatre.js';
-import './theatre.css';
+
 
 const dateLabel=date=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 function MovieInfo({movie}){

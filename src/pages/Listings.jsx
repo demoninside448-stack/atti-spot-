@@ -72,7 +72,7 @@ export function Food() {
       <Chips options={Object.keys(foodChips)} value={chip} onChange={v => update({type:v,dish:''})} />
       <Chips options={['Veg', 'Non-Veg']} value={diet} onChange={v => update({diet:v})} />
       {folder ? <>
-        <div className="sec-h"><h2>{folder}</h2><Link to={folderLink('')}>← All dish categories</Link></div>
+        <div className="sec-h"><h2>{folder}</h2><Link className="atti-action atti-back" to={folderLink('')}>← All dish categories</Link></div>
         {selected ? <div className="grid">{variants.map(d=><Link className="card variant" key={d.id} to={"/compare?name="+encodeURIComponent(d.name)}>{dishIllustration(d)&&<img src={dishIllustration(d)} alt="Dish illustration"/>}<strong>{d.name}</strong><span>Compare places →</span></Link>)}</div>
           : <Empty text={dir.status === 'loading' ? 'Loading dishes…' : `No ${folder} matches in ${location.name}. Try changing the filters.`} />}
       </> : <>

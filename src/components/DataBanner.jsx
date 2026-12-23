@@ -6,6 +6,7 @@ export default function DataBanner({showDetails=false}) {
   const { location } = useAppLocation(); const d=useDirectory();
   const {offline}=usePlan();
   // Keep the listing pages visually clean; technical status is available on Map.
+  if(d.disconnected)return <p className="databar" role="status">Offline · Cached and local listings only. Details may be out of date.</p>;
   if(!showDetails)return null;
   if(offline)return <p className="databar">Low data mode · Saved and local listings only. Samples are marked Demo.</p>;
   const waiting=d.osmStatus==='loading' || d.foodStatus==='loading';
