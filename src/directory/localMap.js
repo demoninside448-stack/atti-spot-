@@ -5,6 +5,17 @@ import snapshot from './attur-map.json';
 // It is not a world map or live navigation data. No network required.
 const attr = '<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>';
 const snapshotAttr='Attur map snapshot · 20 Dec 2026';
+export function atturBounds(){
+  let minLat=Infinity,minLng=Infinity,maxLat=-Infinity,maxLng=-Infinity;
+  const visit=coords=>{
+    if(typeof coords?.[0]==='number'){
+      minLng=Math.min(minLng,coords[0]);maxLng=Math.max(maxLng,coords[0]);
+      minLat=Math.min(minLat,coords[1]);maxLat=Math.max(maxLat,coords[1]);
+    }else if(Array.isArray(coords))coords.forEach(visit);
+  };
+  snapshot.features.features.forEach(f=>visit(f.geometry.coordinates));
+  return [[minLat,minLng],[maxLat,maxLng]];
+}
 export function attachLocalAtturMap(map,dark) {
   const local=L.layerGroup().addTo(map);
   const renderer=L.canvas({pane:'localMapPane',padding:.4}).addTo(map);

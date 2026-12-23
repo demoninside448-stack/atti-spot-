@@ -1,0 +1,100 @@
+import {useState} from 'react';
+import {Link,useParams,useLocation,useSearchParams} from 'react-router-dom';
+import {useAppLocation} from '../LocationContext.jsx';
+import {useDirectory} from '../DirectoryContext.jsx';
+import {matches,byCategories} from '../directory/index.js';
+import {CONSOLE_IDS,consoleName,consolesFor,previewGaming,gamingPreviewRecord,isGamingPreview} from '../directory/gaming.js';
+import {SearchBar,Chips,Empty,StatusBadge} from './Cards.jsx';
+import PageHero from './PageHero.jsx';
+import categoryPhoto from '../assets/cards/Gaming.webp';
+import ps2 from '../assets/gaming/PS2.webp';
+import ps4 from '../assets/gaming/PS4.webp';
+import ps5 from '../assets/gaming/PS5.webp';
+import football from '../assets/gaming/football.webp';
+import racing from '../assets/gaming/racing.webp';
+import fighting from '../assets/gaming/fighting.webp';
+import './gaming.css';
+
+const consolePhoto={PS2:ps2,PS4:ps4,PS5:ps5};
+const sampleGamePhoto={Football:football,Racing:racing,Fighting:fighting};
+const detailLink=(b,sample=false)=>'/business/'+encodeURIComponent(b.id)+(sample?'?sample=1':'');
+const consoleLink=(b,id,sample=false)=>'/business/'+encodeURIComponent(b.id)+'/console/'+id+(sample?'?sample=1':'');
+const gameSearch=b=>consolesFor(b).flatMap(c=>[c.id,consoleName(c.id),...c.games]).join(' ');
+const money=n=>'₹'+n.toLocaleString('en-IN')+' / hour';
+function Thumbnail({b}){
+  const actual=b.image||b.images?.[0];
+  const [broken,setBroken]=useState(null);
+  const real=actual&&actual!==broken;
+  const generic=b.id==='gaming-preview-b'?ps5:b.id==='gaming-preview-c'?ps2:categoryPhoto;
+  return <div className="gaming-thumbnail">
+    <img src={real?actual:generic} alt={real?b.name:'Gaming illustration'} loading="lazy" decoding="async" onError={()=>setBroken(actual)}/>
+    {!real&&<small>Illustration</small>}
+  </div>;
+}
+function GamingCard({b,selected,sample}){
+  const consoles=consolesFor(b);
+  return <Link className="gaming-list-card" to={detailLink(b,sample)} aria-label={'View '+b.name}>
+    <Thumbnail b={b}/>
+    <div className="gaming-list-copy">
+      <h2>{b.name}</h2>
+      <p className="muted small">📍 {b.locality||b.address||'Location not listed'}</p>
+      {consoles.length?<div className="gaming-tags">{consoles.map(c=><span className={'gaming-tag'+(selected===c.id?' selected':'')} key={c.id}>{c.id}</span>)}</div>:<p className="muted small">Consoles not confirmed</p>}
+      <StatusBadge b={b}/>
+    </div><span className="gaming-chevron" aria-hidden="true">›</span>
+  </Link>;
+}
+export function GamingListing(){
+  const dir=useDirectory(),{location}=useAppLocation();
+  const [params,setParams]=useSearchParams();
+  const selected=CONSOLE_IDS.includes(params.get('console'))?params.get('console'):'All';
+  const q=params.get('q')||'',sample=params.get('sample')==='1';
+  const update=(key,value,replace=false)=>{
+    const next=new URLSearchParams(params);if(value&&value!=='All')next.set(key,value);else next.delete(key);
+    setParams(next,{replace});
+  };
+  const real=byCategories(dir.businesses,['gaming']);
+  const all=sample?previewGaming(location):real;
+  const list=all.filter(b=>matches(q,b.name,b.locality,b.address,gameSearch(b))&&(selected==='All'||consolesFor(b).some(c=>c.id===selected)));
+  return <section className="container page gaming-listing">
+    <PageHero kind="gaming" title={'Gaming in '+location.name}/>
+    <Link className="gaming-back small" to="/hangout">← All activities</Link>
+    {sample&&<p className="gaming-sample-note small" role="status">Design preview · Sample centres and games, not real listings.</p>}
+    <SearchBar label="gaming centres or games" placeholder="Search centres or games..." value={q} onChange={v=>update('q',v,true)}/>
+    <Chips options={CONSOLE_IDS} value={selected} onChange={v=>update('console',v)}/>
+    <div className="gaming-list" aria-label="Gaming centres">
+      {list.map(b=><GamingCard key={b.id} b={b} selected={selected} sample={sample}/>)}
+    </div>
+    {!list.length&&<Empty text={dir.status==='loading'&&!sample?'Loading additional centres…':selected!=='All'?'No centres with confirmed '+selected+' information match. Try All to view other centres.':'No gaming centres match your search.'}/>}
+    {!sample&&dir.osmStatus==='error'&&<div className="gaming-source-note small muted">Live map listings unavailable. Local listings remain visible. <button className="chip" onClick={dir.retry}>Retry</button></div>}
+    <div className="gaming-preview-link small"><Link to={sample?'/hangout?category=Gaming':'/hangout?category=Gaming&sample=1'}>{sample?'← View real listings':'View sample layout'}</Link></div>
+  </section>
+}
+export function GamingConsoleList({business,sample=false}){
+  const consoles=consolesFor(business);
+  return <section className="gaming-console-panel" aria-label="Available consoles">
+    <h2>Available consoles</h2>
+    {consoles.length?<div className="gaming-list">{consoles.map(c=><Link key={c.id} to={consoleLink(business,c.id,sample)} className="gaming-list-card gaming-console-card" aria-label={'View '+consoleName(c.id)}>
+      <div className="gaming-thumbnail"><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} loading="lazy"/><small>Illustration</small></div>
+      <div className="gaming-list-copy"><h3>{consoleName(c.id)}</h3><p className="small muted">{c.hourlyPrice===null?'Hourly price on enquiry':money(c.hourlyPrice)}</p><span className="gaming-cta">View games →</span></div>
+    </Link>)}</div>:<div className="venue-card"><p>Console availability and game details have not been confirmed yet.</p><p className="small muted">Contact the centre to check PS2, PS4 or PS5 availability.</p></div>}
+  </section>
+}
+export function GamingConsolePage(){
+  const {id,console:consoleId}=useParams(),{location}=useAppLocation(),route=useLocation(),dir=useDirectory();
+  const sample=new URLSearchParams(route.search).get('sample')==='1'&&isGamingPreview(id);
+  const b=gamingPreviewRecord(id,location,route.search)||dir.getById(id);
+  const c=b?.primaryCategory==='gaming'&&consolesFor(b).find(v=>v.id===consoleId);
+  if(!b&&dir.status==='loading'&&!sample)return <section className="container page"><Empty text="Loading centre…"/></section>;
+  if(!b||!c)return <section className="container page"><Empty text="This console is not listed for this centre."/><Link className="btn" to="/hangout?category=Gaming">Back to gaming</Link></section>;
+  return <section className="container page gaming-console-page">
+    <Link className="gaming-back" to={detailLink(b,sample)}>← {b.name}</Link>
+    <h1>{consoleName(c.id)}</h1>
+    {b.source==='Demo'&&<p className="gaming-sample-note small">Sample games only · Not a real centre's inventory.</p>}
+    <div className="gaming-console-hero"><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'}/><small>Console illustration</small></div>
+    <div className="gaming-rate"><div className="venue-card"><strong>Hourly price</strong><p>{c.hourlyPrice===null?'Contact centre':money(c.hourlyPrice)}</p></div>
+      {b.phone&&<a className="btn" href={'tel:'+(b.source==='Manual'&&/^\d{10}$/.test(b.phone)?'+91':'')+b.phone}>Call centre</a>}</div>
+    <h2>Available games</h2>
+    {c.games.length?<div className="gaming-games">{c.games.map(game=><article key={game} className="venue-card gaming-game">{b.source==='Demo'&&sampleGamePhoto[game]?<img src={sampleGamePhoto[game]} alt={game+' sample illustration'} loading="lazy"/>:<span aria-hidden="true">🎮</span>}<strong>{game}</strong></article>)}</div>:<Empty text="Game list not confirmed. Contact the centre for the current selection."/>}
+    <Link className="btn gaming-back-to" to={detailLink(b,sample)}>← Back to consoles</Link>
+  </section>
+}

@@ -8,6 +8,7 @@ import { byCategories, matches, dietOk, categoryLabels, restaurantFilters, resta
 import { SearchBar, Chips, Empty, BusinessCard, DishCard, DishFolder } from '../components/Cards.jsx';
 import PageHero, { ExploreTiles } from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
+import { GamingListing } from '../components/Gaming.jsx';
 
 const textOf = (b) => [b.name, categoryLabels(b).join(' '), b.address, b.locality, b.cuisine].join(' ');
 function Results({list,loading,emptyText}){
@@ -98,6 +99,7 @@ export function Hangout() {
     if (theme) root.dataset.cat = theme;
     return () => { delete root.dataset.cat; };
   }, [theme]);
+  if(tab==='Gaming') return <GamingListing/>;
   const list = byCategories(dir.businesses, tab === 'All' ? hangoutPageCategories : hangoutTabs[tab]).filter((b) => matches(q, textOf(b)));
   return (
     <section className="container page">

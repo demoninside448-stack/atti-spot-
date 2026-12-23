@@ -1,0 +1,39 @@
+/* Scoped to approved Gaming flow. All other cards, images and themes untouched. */
+.gaming-listing .page-hero{min-height:180px;margin-bottom:10px}
+.gaming-listing .page-hero-copy{align-self:end}
+.gaming-listing .page-hero h1{margin:0}
+.gaming-listing .gaming-back,.gaming-console-page .gaming-back{display:inline-flex;align-items:center;color:var(--accent);text-decoration:none;padding:8px 0;min-height:34px;font-weight:650}
+.gaming-listing .searchbar{margin:9px 0 2px}
+.gaming-listing .chips{gap:8px;padding:8px 0 12px}
+.gaming-listing .chips .chip{flex:1;min-width:0;border-radius:999px;padding:9px 12px}
+.gaming-list,.gaming-games{display:grid;gap:11px;margin:9px 0 14px}
+.gaming-list-card{display:grid;grid-template-columns:minmax(96px,37%) minmax(0,1fr) auto;align-items:stretch;min-height:112px;gap:0;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.gaming-list-card:hover,.gaming-list-card:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);outline:none}
+.gaming-thumbnail{position:relative;min-width:0;min-height:100%;background:var(--surface-2)}
+.gaming-thumbnail img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.gaming-thumbnail small,.gaming-console-hero small{position:absolute;bottom:5px;left:5px;color:#fff;background:#161219d9;font-size:.58rem;padding:2px 5px;border-radius:5px;line-height:1.2}
+.gaming-list-copy{display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:flex-start;padding:13px 12px;min-width:0;overflow-wrap:anywhere}
+.gaming-list-copy h2,.gaming-list-copy h3{font-size:1.08rem;line-height:1.22;margin:0}
+.gaming-list-copy p{margin:0;line-height:1.3}
+.gaming-tags{display:flex;flex-wrap:wrap;gap:5px}
+.gaming-tag{font-size:.73rem;font-weight:750;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);padding:2px 9px}
+.gaming-tag.selected{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.gaming-chevron{align-self:center;color:var(--accent);font-size:1.65rem;margin-right:12px}
+.gaming-sample-note{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--muted)}
+.gaming-source-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.gaming-preview-link{margin:14px 0}
+.gaming-console-panel{margin:0 0 16px}
+.gaming-console-panel>h2{margin:0 0 10px}
+.gaming-console-card .gaming-thumbnail img{object-fit:contain;background:#251d29}
+.gaming-console-card{grid-template-columns:minmax(92px,36%) minmax(0,1fr);min-height:112px}
+.gaming-cta{font-size:.86rem;color:var(--accent);font-weight:750}
+.gaming-console-page h1{margin:12px 0}
+.gaming-console-hero{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/8;background:var(--surface-2)}
+.gaming-console-hero img{width:100%;height:100%;object-fit:contain}
+.gaming-rate{display:flex;align-items:center;gap:10px;margin:12px 0 20px}
+.gaming-rate .venue-card{flex:1}.gaming-rate p{margin:4px 0 0}
+.gaming-game{display:flex;gap:12px;align-items:center;padding:0;overflow:hidden;min-height:70px}.gaming-game img{width:32%;max-width:132px;height:81px;object-fit:cover}.gaming-game>span{padding:14px}.gaming-game>strong{padding:10px 10px 10px 0}
+.gaming-back-to{margin-top:10px}
+.gaming-venue .venue-actions>:first-child{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media(min-width:900px){.gaming-listing .gaming-list{grid-template-columns:repeat(2,minmax(0,1fr))}.gaming-listing .page-hero{min-height:220px}.gaming-console-page{max-width:780px}.gaming-list-card{min-height:145px}}
+@media(max-width:460px){.gaming-listing .page-hero.page-hero--photo{min-height:150px;height:150px}.gaming-listing .page-hero h1{font-size:1.8rem}.gaming-list-copy{padding:10px 8px}.gaming-list-copy h2,.gaming-list-copy h3{font-size:1rem}.gaming-chevron{margin-right:9px}.gaming-list-card{min-height:112px}.gaming-tag{padding:2px 7px}.gaming-console-hero{aspect-ratio:16/10}}

@@ -89,7 +89,7 @@ export default function MapPage() {
     const status=value=>{if(active)setState(value)};
     const stop=()=>{
       if(instance){camera.current={view:instance.view(),locationId:location.id,trail};instance.destroy();instance=null;}
-      engine.current=null;container.replaceChildren();
+      engine.current=null;container.replaceChildren();container.classList.remove('maplibregl-map');
     };
     const fallback=()=>{
       if(!active||switched)return;
@@ -118,9 +118,9 @@ export default function MapPage() {
   },[location.id,dark,offline,retry,trail,focusPlace]);
 
   const descriptions={
-    ready:'Street map · OpenFreeMap',loading:'Loading street map…',fallback:'Opening local map…',
+    ready:'Street map · OpenFreeMap',loading:'Loading street map…',fallback:'Opening street map…',raster:'Street map · OpenStreetMap','raster-loading':'Loading street map…',
     local:location.id==='attur'?'Attur local map'+(offline?' · low data mode':' · online map unavailable'):'Local roads · 5 km area',
-    roads:'Loading local roads…',pins:offline?'Low data mode · pins only':'Street map unavailable · pins only',
+    roads:'Loading local roads…',pins:offline?'Low data mode · pins only':'Street map unavailable here · try again',
     failed:'Map unavailable · try again'
   };
   return <section className="mapwrap">
@@ -138,12 +138,12 @@ export default function MapPage() {
         </div>
         </>}<div className="map-hint"><span className="map-hint-dot" aria-hidden="true"/> Tap a dot or place to explore.</div>
         <details className="map-source-status"><summary>Data sources & status</summary><DataBanner/></details>
-        {geo.message && <p className="small" role="status">{geo.message}{geo.message.startsWith("Centered")&&state!=='ready'?' Local streets have limited coverage.':''}</p>}
+        {geo.message && <p className="small" role="status">{geo.message}{geo.message.startsWith("Centered")&&['local','pins','failed'].includes(state)?' Local streets have limited coverage.':''}</p>}
         <div className="preview-map-status" role="status">
           {descriptions[state]}
           <div className="preview-map-actions">
             {!offline&&['local','pins','failed','roads'].includes(state) && <button className="chip" onClick={()=>setRetry(n=>n+1)}>Retry map</button>}
-            <a href={'https://www.openstreetmap.org/#map=15/'+(list.find(b=>b.id===sel)?.lat??location.lat)+'/'+(list.find(b=>b.id===sel)?.lng??location.lng)} target="_blank" rel="noopener noreferrer">Open street map ↗</a>
+            <a href={'https://www.openstreetmap.org/#map=15/'+(list.find(b=>b.id===sel)?.lat??gps.current?.lat??location.lat)+'/'+(list.find(b=>b.id===sel)?.lng??gps.current?.lng??location.lng)} target="_blank" rel="noopener noreferrer">Open street map ↗</a>
           </div>
         </div>
       </div>
@@ -153,10 +153,10 @@ export default function MapPage() {
             <Empty text={`No places match in ${location.name}.`}/>}
       </div>
     </aside>
-    <div className={"preview-map-surface "+(state==='ready'||state==='local'?'ready':'')}>
+    <div className={"preview-map-surface "+(['ready','raster','local'].includes(state)?'ready':'')}>
       <div className="map" ref={el} role="region" aria-label={`Map of ${location.name}`}/>
       <button className="map-center-button" type="button" onClick={geo.locate} disabled={geo.loading} aria-label="Center on my location" title="Center on my location"><LocateIcon/></button>
-      <div className="preview-map-overlay">{location.name} · {state==='ready'?'Street map':state==='local'?'Local street map':state==='pins'?'Pins only':state==='failed'?'Map unavailable':'Loading map…'}</div>
+      <div className="preview-map-overlay">{location.name} · {['ready','raster'].includes(state)?'Street map':state==='local'?'Local street map':state==='pins'?'Street map unavailable':state==='failed'?'Map unavailable':'Loading map…'}</div>
     </div>
   </section>;
 }

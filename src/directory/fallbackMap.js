@@ -4,7 +4,7 @@ import {groupOf} from './categories';
 import {roadsFor} from './roads';
 import {shopPin,userPin} from './mapMarkers';
 
-// This module and its renderer run only if online maps are disabled or unavailable.
+// WebGL-independent worldwide tiles, with a bounded local fallback when needed.
 export function startMap({el,location,offline,view,dark,trail,choose,popupEl,status,mini=false}){
   const m=L.map(el,{minZoom:3,maxZoom:20,preferCanvas:true,scrollWheelZoom:!mini})
     .setView(view?[view.center[1],view.center[0]]:[location.lat,location.lng],view?Math.round(view.zoom+1):14);
@@ -13,7 +13,7 @@ export function startMap({el,location,offline,view,dark,trail,choose,popupEl,sta
   m.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
   if(!mini)L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
   const dots=L.layerGroup().addTo(m);
-  let active=true,cleanup,selected=null,pin=null,gpsMarker=null;
+  let active=true,cleanup,selected=null,pin=null,gpsMarker=null,directLine=null;
   function clearSelection(){
     selected=null;m.stop();pin?.remove();pin=null;m.closePopup();
   }
@@ -34,6 +34,12 @@ export function startMap({el,location,offline,view,dark,trail,choose,popupEl,sta
     if(recenter){clearSelection();m.setView(point(coords),17,{animate:false})}
   }
   function centerOn(coords,zoom=16){clearSelection();m.setView(point(coords),zoom+1,{animate:false})}
+  function setRoute(route,fit=true){
+    directLine?.remove();directLine=null;
+    if(!route)return;
+    directLine=L.polyline(route.points,{color:'#e54d10',weight:5,interactive:false,renderer:L.svg()}).addTo(m);
+    if(fit)m.fitBounds(L.latLngBounds([point(route.origin),...route.points,point(route.shop)]),{paddingTopLeft:[40,32],paddingBottomRight:[55,42],maxZoom:17,animate:false});
+  }
   function update(list){
     if(selected!=null&&!list.some(b=>b.id===selected))clearSelection();
     dots.clearLayers();
@@ -52,30 +58,68 @@ export function startMap({el,location,offline,view,dark,trail,choose,popupEl,sta
     trail.stops.forEach((b,i)=>L.marker(point(b),{icon:L.divIcon({className:'route-number',html:String(i+1),iconSize:[24,24]})}).on('click',()=>choose(b,true)).addTo(m));
     if(!view)m.fitBounds(trail.points||[point(trail.origin),...trail.stops.map(point)],{padding:[36,36],maxZoom:17});
   }
-  if(location.id==='attur'){
-    m.createPane('localMapPane').style.zIndex='205';m.createPane('localLabelPane').style.zIndex='208';
-    import('./localMap').then(({attachLocalAtturMap})=>{
-      if(!active)return;cleanup=attachLocalAtturMap(m,dark);status('local');
-    }).catch(()=>{if(active)status('pins')});
-  }else if(!offline){
-    status('roads');
-    roadsFor(location).then(roads=>{
-      if(!active)return;
-      for(const major of [false,true]){
-        const paths=roads.filter(r=>r.major===major).map(r=>r.points);
-        if(paths.length)L.polyline(paths,{interactive:false,color:major?(dark?'#ffb46a':'#e7984a'):(dark?'#817970':'#c7bcb0'),weight:major?4:2}).addTo(m).bringToBack();
-      }
-      const labels=new Set();
-      for(const r of roads){
-        if(!r.major||!r.name||labels.has(r.name)||labels.size>=10)continue;
-        const mid=r.points[Math.floor(r.points.length/2)];if(m.distance(mid,point(location))>3000)continue;
-        const span=document.createElement('span');span.textContent=r.name;
-        L.tooltip({permanent:true,direction:'center',className:'road-label',pane:'overlayPane'}).setLatLng(mid).setContent(span).addTo(m);
-        labels.add(r.name);
-      }
-      status('local');
-    }).catch(()=>{if(active)status('pins')});
-  }else status('pins');
-  return {update,select,clearSelection,showUser,centerOn,view:()=>({center:[m.getCenter().lng,m.getCenter().lat],zoom:m.getZoom()-1}),
-    destroy(){active=false;size.disconnect();cleanup?.();m.remove()}};
+  let raster=null,rasterReady=false,localPending=false,localActive=false,localBounds=null,timer=null,outside=false;
+  const showLocalStatus=()=>{
+    if(rasterReady)return;
+    const c=m.getCenter();
+    outside=!!localBounds&&!localBounds.contains(c);
+    status(localActive&&!outside?'local':'pins');
+  };
+  function removeLocal(){
+    cleanup?.();cleanup=null;localActive=false;localBounds=null;
+  }
+  async function openLocal(){
+    if(!active||rasterReady||localPending)return;
+    if(localActive){showLocalStatus();return}
+    if(location.id==='attur'){
+      localPending=true;
+      try{
+        const {attachLocalAtturMap,atturBounds}=await import('./localMap');
+        if(!active||rasterReady)return;
+        if(!m.getPane('localMapPane'))m.createPane('localMapPane').style.zIndex='205';
+        if(!m.getPane('localLabelPane'))m.createPane('localLabelPane').style.zIndex='208';
+        cleanup=attachLocalAtturMap(m,dark);localBounds=L.latLngBounds(atturBounds());localActive=true;showLocalStatus();
+      }catch{if(active&&!rasterReady)status('pins')}
+      finally{localPending=false}
+    }else if(!offline){
+      // Preserve the original nearby-road fallback for other supported towns.
+      localPending=true;status('roads');
+      try{
+        const roads=await roadsFor(location);
+        if(!active||rasterReady)return;
+        const layer=L.layerGroup().addTo(m);
+        for(const major of [false,true]){
+          const paths=roads.filter(r=>r.major===major).map(r=>r.points);
+          if(paths.length)L.polyline(paths,{interactive:false,color:major?(dark?'#ffb46a':'#e7984a'):(dark?'#817970':'#c7bcb0'),weight:major?4:2}).addTo(layer).bringToBack();
+        }
+        const labels=new Set();
+        for(const r of roads){
+          if(!r.major||!r.name||labels.has(r.name)||labels.size>=10)continue;
+          const mid=r.points[Math.floor(r.points.length/2)];if(m.distance(mid,point(location))>3000)continue;
+          const span=document.createElement('span');span.textContent=r.name;
+          L.tooltip({permanent:true,direction:'center',className:'road-label',pane:'overlayPane'}).setLatLng(mid).setContent(span).addTo(layer);labels.add(r.name);
+        }
+        cleanup=()=>layer.remove();localBounds=L.latLng(location.lat,location.lng).toBounds(10000);localActive=roads.length>0;showLocalStatus();
+      }catch{if(active&&!rasterReady)status('pins')}
+      finally{localPending=false}
+    }else status('pins');
+  }
+  function noTiles(){if(!active)return;rasterReady=false;openLocal()}
+  if(!offline){
+    // Ordinary interactive view only: no bulk downloads, no prefetch/offline
+    // caching. Browser caching, normal Referer and visible attribution remain.
+    status('raster-loading');
+    m.createPane('attiRasterPane').style.zIndex='200';
+    if(dark)m.getPane('attiRasterPane').style.filter='invert(1) hue-rotate(180deg) brightness(.82) saturate(.7)';
+    raster=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{pane:'attiRasterPane',maxNativeZoom:19,maxZoom:20,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+    let loaded=0;
+    raster.on('loading',()=>{loaded=0;clearTimeout(timer);timer=setTimeout(noTiles,8000);});
+    raster.on('tileload',()=>{if(!active)return;loaded++;rasterReady=true;removeLocal();clearTimeout(timer);status('raster')});
+    raster.on('load',()=>{if(!active)return;clearTimeout(timer);if(!loaded)noTiles()});
+    raster.addTo(m);
+    timer=setTimeout(()=>{if(!rasterReady)noTiles()},8000);
+  }else openLocal();
+  m.on('moveend',()=>{if(!rasterReady&&localActive)showLocalStatus()});
+  return {update,select,clearSelection,showUser,centerOn,setRoute,view:()=>({center:[m.getCenter().lng,m.getCenter().lat],zoom:m.getZoom()-1}),
+    destroy(){active=false;clearTimeout(timer);size.disconnect();removeLocal();m.remove()}};
 }

@@ -1,8 +1,10 @@
+import { normalizeConsoles } from './gaming.js';
 // Canonical business record. Every source (OSM, manual, demo) is normalised to this shape.
 // Missing values stay null/empty: nothing is invented. `categories` is a derived convenience (primary + tags).
 export function normalizeBusiness(r) {
   const cats = r.categories || [r.primaryCategory, ...(r.categoryTags || [])];
   return {
+    ...(cats.includes('gaming') ? {consoles:normalizeConsoles(r.consoles)} : {}),
     facilities:r.facilities||[],offers:r.offers||[],dates:r.dates||{},rate:r.rate??null,rateUnit:r.rateUnit,ownerVerified:r.ownerVerified===true,
     id: r.id, source: r.source || 'Manual', sourceId: r.sourceId ?? null, sourceUrl: r.sourceUrl ?? null, name: r.name,
     primaryCategory: cats[0], categoryTags: cats.slice(1), categories: cats, locationId: r.locationId,

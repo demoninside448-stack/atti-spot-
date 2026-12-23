@@ -104,3 +104,6 @@
   .venue-mini-map{height:220px}
   .venue-card{padding:14px}
 }
+
+/* Map-only retry control; the approved detail layout and assets are unchanged. */
+.venue-map-retry{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}

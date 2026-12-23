@@ -4,7 +4,7 @@ export default function useMapLocation(onLocated){
   const request=useRef(0);
   const [geo,setGeo]=useState({loading:false,message:''});
   useEffect(()=>()=>{++request.current},[]);
-  const locate=useCallback(()=>{
+  const locate=useCallback((afterLocated)=>{
     const id=++request.current;
     if(!navigator.geolocation){
       setGeo({loading:false,message:'Location is not supported on this device.'});return;
@@ -18,6 +18,7 @@ export default function useMapLocation(onLocated){
       }
       onLocated({lat,lng});
       setGeo({loading:false,message:'Centered on your location.'});
+      if(typeof afterLocated==='function')afterLocated({lat,lng});
     },error=>{
       if(id!==request.current)return;
       setGeo({loading:false,message:error.code===1?'Location permission denied. You can still explore the map.':'Could not find your location. Please try again.'});

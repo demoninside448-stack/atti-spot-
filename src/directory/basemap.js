@@ -21,7 +21,7 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
   map.addControl(new NavigationControl({showCompass:false}),'top-left');
   if(!mini)map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
   let alive=true,initialized=false,ready=false,selected=null,popup=null,highlight=null;
-  let records=new Map(),currentList=[],pendingFocus=null,lastFingerprint='',miniMarker=null,gpsMarker=null;
+  let records=new Map(),currentList=[],pendingFocus=null,lastFingerprint='',miniMarker=null,gpsMarker=null,directRoute=null,fitDirect=false,tileErrors=0,lastError=0;
   const stops=[],size=new ResizeObserver(()=>{if(alive)map.resize()});
   size.observe(el);
   const timer=setTimeout(()=>{if(alive&&!ready)fail()},mini?6500:15000);
@@ -31,14 +31,18 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
   }
   map.on('webglcontextlost',fail);
   map.on('error',e=>{
-    if(!alive||ready)return;
-    if(!initialized||(!e.tile&&e.sourceId==='openmaptiles'))fail();
+    if(!alive)return;
+    if(!initialized||(!ready&&!e.tile&&e.sourceId==='openmaptiles')){fail();return}
+    // If tiles stop loading after moving outside the initial area, recover with
+    // the independent raster renderer rather than leaving an empty canvas.
+    if(e.tile||e.sourceId==='openmaptiles'){
+      const now=Date.now();tileErrors=now-lastError<5000?tileErrors+1:1;lastError=now;
+      if(tileErrors>=3)fail();
+    }
   });
   // Only check for the first usable street tile, never scan rendered features every frame.
   function checkTile(e){
-    if(!ready&&initialized&&e.sourceId==='openmaptiles'&&e.tile?.state==='loaded'){
-      markReady();map.off('sourcedata',checkTile);
-    }
+    if(initialized&&e.sourceId==='openmaptiles'&&e.tile?.state==='loaded'){tileErrors=0;if(!ready)markReady()}
   }
   map.on('sourcedata',checkTile);
   map.once('idle',()=>{
@@ -84,6 +88,22 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
     if(lastFingerprint===key)return;
     lastFingerprint=key;
     map.getSource('atti-places').setData(collection(list.map(b=>feature(asPoint(b),{key:String(b.id),color:groupOf(b).color}))));
+  }
+  function setRoute(route,fit=true){
+    directRoute=route;fitDirect=fit;
+    if(!initialized)return;
+    const coords=route?.points?.map(([lat,lng])=>[lng,lat])||[];
+    const data=collection(coords.length>1?[feature({type:'LineString',coordinates:coords})]:[]);
+    if(map.getSource('atti-direct-route'))map.getSource('atti-direct-route').setData(data);
+    else if(route){
+      map.addSource('atti-direct-route',{type:'geojson',data});
+      map.addLayer({id:'atti-direct-route',type:'line',source:'atti-direct-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e54d10','line-width':5}});
+    }
+    if(route&&fit){
+      const bounds=new LngLatBounds();[point(route.origin),...coords,point(route.shop)].forEach(p=>bounds.extend(p));
+      map.fitBounds(bounds,{padding:{top:32,bottom:42,left:40,right:55},maxZoom:16,duration:0});
+    }
+    fitDirect=false;
   }
   function plotRoute(){
     if(!trail)return;
@@ -131,7 +151,7 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
     map.addLayer({id:'atti-shops',source:'atti-places',type:'circle',paint:{
       'circle-radius':5,'circle-color':['get','color'],'circle-stroke-width':1.25,'circle-stroke-color':'#fff'
     }});
-    initialized=true;if(mini)return;plotRoute();update(currentList);
+    initialized=true;if(mini){if(directRoute)setRoute(directRoute,fitDirect);return}plotRoute();update(currentList);
     if(pendingFocus)select(pendingFocus.b,pendingFocus.animate);
     map.on('click',e=>{
       const {x,y}=e.point;
@@ -145,7 +165,7 @@ export function startMap({el,location,dark,view,trail,choose,popupEl,status,fail
       if(nearest)choose(nearest,true);
     });
   });
-  return {update,select,clearSelection,showUser,centerOn,
+  return {update,select,clearSelection,showUser,centerOn,setRoute,
     view:()=>({center:map.getCenter().toArray(),zoom:map.getZoom()}),
     destroy(){alive=false;clearTimeout(timer);size.disconnect();clearSelection();miniMarker?.remove();gpsMarker?.remove();stops.forEach(s=>s.remove());map.remove()}
   };
