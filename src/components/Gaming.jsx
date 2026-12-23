@@ -73,7 +73,7 @@ export function GamingConsoleList({business,sample=false}){
     <h2>Available consoles</h2>
     {!!business.facilities?.length&&<div className="gaming-tags">{business.facilities.map(f=><span className="gaming-tag" key={f}>{f}</span>)}</div>}
     {consoles.length?<div className="gaming-list">{consoles.map(c=><Link key={c.id} to={consoleLink(business,c.id,sample)} className="gaming-list-card gaming-console-card" aria-label={'View '+consoleName(c.id)}>
-      <div className="gaming-thumbnail"><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} loading="lazy"/><small>Illustration</small></div>
+      <div className="gaming-thumbnail" style={{'--console-photo':`url("${consolePhoto[c.id]}")`}}><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} loading="lazy"/><small>Illustration</small></div>
       <div className="gaming-list-copy"><h3>{consoleName(c.id)}</h3><p className="small muted">{c.hourlyPrice===null?'Hourly price on enquiry':money(c.hourlyPrice)}</p><span className="gaming-cta">View games →</span></div>
     </Link>)}</div>:<div className="venue-card"><p>Console availability and game details have not been confirmed yet.</p><p className="small muted">Contact the centre to check PS2, PS4 or PS5 availability.</p></div>}
   </section>
@@ -82,7 +82,7 @@ function GameCoverCard({game}){
   const [broken,setBroken]=useState(false);
   const cover=displayCover(game);
   return <article className="gaming-cover-card">
-    {cover&&!broken?<div className="gaming-cover-art"><img src={cover} alt={game.name+' cover artwork'} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setBroken(true)}/></div>:
+    {cover&&!broken?<div className={'gaming-cover-art'+(game.frontOnly?' gaming-cover-art--front':'')}><img src={cover} alt={game.name+' cover artwork'} loading="lazy" decoding="async" onError={()=>setBroken(true)}/></div>:
       <div className="gaming-cover-art gaming-cover-placeholder"><strong>{game.name}</strong></div>}
     <div className="gaming-cover-copy"><strong>{game.name}</strong><span className="small muted">{game.genre}</span>{game.note&&<span className="small muted">{game.note}</span>}</div>
   </article>;
@@ -104,12 +104,12 @@ export function GamingConsolePage(){
         <p className="small muted">Hourly price · {c.hourlyPrice===null?'On enquiry':money(c.hourlyPrice)}</p>
         {phone&&<a className="btn" href={phone}>Call centre</a>}
       </div>
-      <div className="gaming-compact-photo"><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} decoding="async"/><small>Console illustration</small></div>
+      <div className="gaming-compact-photo" style={{'--console-photo':`url("${consolePhoto[c.id]}")`}}><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} decoding="async"/><small>Console illustration</small></div>
     </header>
     <div className="gaming-collection-title"><h2>{collection.example?'Game collection':'Available games'}</h2></div>
     {collection.example&&<p className="gaming-collection-note small muted">{b.source==='Demo'?'Example games · not a real centre’s inventory.':'Game catalogue for '+c.id+' · confirm availability with the centre.'}</p>}
     {collection.items.length?<div className="gaming-cover-grid">{collection.items.map(game=><GameCoverCard key={game.name} game={game}/>)}</div>:<Empty text="Game list not confirmed. Contact the centre for the current selection."/>}
-    {collection.items.some(game=>game.source)&&<p className="gaming-cover-credit small muted">Cover artwork: <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a>. Artwork belongs to its respective rights holders.</p>}
+    {collection.items.some(displayCover)&&<p className="gaming-cover-credit small muted">Cover artwork belongs to its respective rights holders.</p>}
     <Link className="btn gaming-back-to" to={detailLink(b,sample)}>← Back to consoles</Link>
   </section>
 }

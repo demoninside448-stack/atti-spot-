@@ -91,17 +91,30 @@ assert.equal(activityInfo('Theatres',example,[],new Date('2026-12-25')).rate,nul
 console.log('20 cafe, theatre and park listing checks passed');
 
 import {examplesFor,collectionFor,displayCover} from './src/directory/gameCatalog.js';
-assert.deepEqual(['PS2','PS4','PS5'].map(id=>examplesFor(id).length),[8,9,4]);
+import {readFileSync as readCoverFile,readdirSync as listCoverFiles} from 'node:fs';
+assert.deepEqual(['PS2','PS4','PS5'].map(id=>examplesFor(id).length),[11,9,4]);
 assert(examplesFor('PS2').some(g=>g.name==='God of War II'));
 assert(examplesFor('PS4').some(g=>g.name==='WWE 2K25'));
-assert(examplesFor('PS5').some(g=>g.name==='WWE 2K26'));
+assert(examplesFor('PS5').some(g=>g.name==='WWE 2K24'));
 assert(examplesFor('PS5').some(g=>g.name==='Cricket 26'));
 assert(examplesFor('PS5').some(g=>g.name==='Grand Theft Auto VI'));
 assert(examplesFor('PS5').find(g=>g.name==='God of War (2018)').note.includes('PS4'));
 for(const id of ['PS2','PS4','PS5']){
   assert.equal(new Set(examplesFor(id).map(g=>g.name)).size,examplesFor(id).length);
-  assert(examplesFor(id).every(g=>g.source.startsWith('https://www.igdb.com/games/')&&displayCover(g)===g.cover));
+  assert(examplesFor(id).every(g=>displayCover(g)===g.cover));
+  for(const game of examplesFor(id).filter(g=>g.cover)){
+    const bytes=readCoverFile('public'+game.cover);
+    assert.equal(bytes.toString('ascii',0,4),'RIFF');
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
 }
+const allCovers=['PS2','PS4','PS5'].flatMap(examplesFor).map(displayCover).filter(Boolean);
+assert.equal(allCovers.length,23);
+assert.equal(new Set(allCovers).size,22);
+assert.deepEqual([...new Set(allCovers.map(s=>s.split('/').pop()))].sort(),listCoverFiles('public/game-covers').sort());
+assert.equal(examplesFor('PS4').find(g=>g.name==='Grand Theft Auto V').cover,null);
+assert(examplesFor('PS5').find(g=>g.name==='WWE 2K24').frontOnly);
+assert.equal(displayCover({cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/example.webp'}),null);
 assert(collectionFor({id:'PS2',games:[]}).example);
 assert(!collectionFor({id:'PS2',games:['Grand Theft Auto: San Andreas']}).example);
 assert.equal(collectionFor({id:'PS2',games:['Custom game']}).items[0].cover,null);
@@ -111,4 +124,4 @@ const nehru=manualBusinesses.find(b=>b.id==='nehru-childrens-park-attur');
 assert(nehru&&nehru.primaryCategory==='park'&&nehru.source==='Manual');
 assert(nehru.lat>11.59&&nehru.lat<11.60&&nehru.lng>78.59&&nehru.lng<78.60);
 assert(nehru.entryFee===null&&nehru.openingHours===null&&nehru.verificationStatus==='unverified');
-console.log('21 owner-selected catalogue, reference cover and park checks passed');
+console.log('Owner-selected catalogue, all 22 local cover files and park checks passed');

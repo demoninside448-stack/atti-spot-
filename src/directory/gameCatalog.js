@@ -1,49 +1,49 @@
-// Owner-selected reference catalogue. Games listed here are NOT a venue inventory.
-// Artwork links point to the actual covers displayed by the public IGDB press kits.
-// No cover art is copied or modified; display references with visible attribution.
-// Each artwork remains the property of its rights holder; confirm reuse permissions
-// before commercial publication. Links can be disabled independently if necessary.
-const entry=(name,genre,slug,coverId,extra={})=>({
-  name,genre,source:'https://www.igdb.com/games/'+slug+'/presskit',
-  cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/'+coverId+'.webp',
+// Owner-selected reference catalogue, not a verified venue inventory.
+// All artwork files are the owner's supplied local copies. No remote cover
+// requests or third-party cover links are needed to render these cards.
+const entry=(name,genre,file,extra={})=>({
+  name,genre,cover:file?'/game-covers/'+file+'.webp':null,
   ...extra
 });
-const godOfWar2018=entry('God of War (2018)','Action adventure','god-of-war--1','cobkt6');
+const godOfWar2018=entry('God of War (2018)','Action adventure','ps4-god-of-war-2018');
 const catalogue={
   PS2:[
-    entry('God of War','Action adventure','god-of-war','co3ddc'),
-    entry('God of War II','Action adventure','551','co3dik'),
-    entry('Need for Speed: Most Wanted (2005)','Racing','need-for-speed-most-wanted','co209j'),
-    entry('Grand Theft Auto: Vice City','Action adventure','grand-theft-auto-vice-city','co2lbb'),
-    entry('Grand Theft Auto: San Andreas','Action adventure','grand-theft-auto-san-andreas','co2lb9'),
-    entry('Resident Evil 4 (2005)','Survival horror','resident-evil-4--2','co2wki'),
-    entry('WWE SmackDown! Here Comes the Pain','Wrestling','wwe-smackdown-here-comes-the-pain','co4ico'),
-    entry('Downhill Domination','Racing','downhill-domination','co3h0v')
+    entry('God of War','Action adventure','ps2-god-of-war'),
+    entry('God of War II','Action adventure','ps2-god-of-war-ii'),
+    entry('Need for Speed: Most Wanted (2005)','Racing','ps2-nfs-most-wanted'),
+    entry('Grand Theft Auto: Vice City','Action adventure','ps2-gta-vice-city'),
+    entry('Grand Theft Auto: San Andreas','Action adventure','ps2-gta-san-andreas'),
+    entry('Resident Evil 4 (2005)','Survival horror','ps2-resident-evil-4'),
+    entry('WWE SmackDown! Here Comes the Pain','Wrestling','ps2-wwe-smackdown-pain'),
+    entry('Downhill Domination','Racing','ps2-downhill-domination'),
+    entry('Burnout Dominator','Racing','ps2-burnout-dominator'),
+    entry('Ben 10: Protector of Earth','Action adventure','ps2-ben-10-protector'),
+    entry('Ben 10: Alien Force','Action adventure','ps2-ben-10-alien-force')
   ],
   PS4:[
-    entry('Grand Theft Auto V','Action adventure','grand-theft-auto-v','co2lbd'),
-    entry('Gran Turismo 7','Racing','gran-turismo-7','co2g84'),
-    entry('WWE 2K25','Wrestling','wwe-2k25','co9c1v'),
-    entry('Ghost of Tsushima','Action adventure','ghost-of-tsushima','co2crj'),
-    entry('Call of Duty: Modern Warfare II','Shooter','call-of-duty-modern-warfare-ii','co4sbw'),
-    entry('Call of Duty: Modern Warfare III','Shooter','call-of-duty-modern-warfare-iii','co7ctx'),
-    entry('God of War III Remastered','Action adventure','god-of-war-iii-remastered','co3koh'),
+    entry('Grand Theft Auto V','Action adventure',null),
+    entry('Gran Turismo 7','Racing','ps4-gran-turismo-7'),
+    entry('WWE 2K25','Wrestling','ps4-wwe-2k25'),
+    entry('Ghost of Tsushima','Action adventure','ps4-ghost-of-tsushima'),
+    entry('Call of Duty: Modern Warfare II','Shooter','ps4-modern-warfare-ii'),
+    entry('Call of Duty: Modern Warfare III','Shooter','ps4-modern-warfare-iii'),
+    entry('God of War III Remastered','Action adventure','ps4-god-of-war-iii'),
     godOfWar2018,
-    entry('Resident Evil 4 (2023)','Survival horror','resident-evil-4--1','co6bo0')
+    entry('Resident Evil 4 (2023)','Survival horror','ps4-resident-evil-4')
   ],
   PS5:[
-    entry('Cricket 26','Sports','cricket-26','coav6j'),
-    entry('WWE 2K26','Wrestling','wwe-2k26','cobebd'),
+    entry('Cricket 26','Sports','ps5-cricket-26'),
+    entry('WWE 2K24','Wrestling','ps5-wwe-2k24',{frontOnly:true}),
     {...godOfWar2018,note:'PS4 edition · playable on PS5'},
-    entry('Grand Theft Auto VI','Action adventure','grand-theft-auto-vi','cocv1v')
+    entry('Grand Theft Auto VI','Action adventure','ps5-gta-vi')
   ]
 };
 export const examplesFor=id=>catalogue[id]||[];
 export function collectionFor(console,{demo=false}={}){
   const examples=examplesFor(console.id);
   if(demo||!console.games?.length)return {example:true,items:examples};
-  return {example:false,items:console.games.map(name=>examples.find(g=>g.name.toLowerCase()===name.toLowerCase())||{name,genre:'Other',cover:null,source:null})};
+  return {example:false,items:console.games.map(name=>examples.find(g=>g.name.toLowerCase()===name.toLowerCase())||{name,genre:'Other',cover:null})};
 }
 export function displayCover(game){
-  return /^https:\/\/images\.igdb\.com\/igdb\/image\/upload\/t_cover_big\/[a-zA-Z0-9]+\.(?:webp|jpg)$/.test(game?.cover||'')?game.cover:null;
+  return /^\/game-covers\/[a-z0-9-]+\.webp$/.test(game?.cover||'')?game.cover:null;
 }
