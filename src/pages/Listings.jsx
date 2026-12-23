@@ -9,6 +9,7 @@ import { SearchBar, Chips, Empty, BusinessCard, DishCard, DishFolder } from '../
 import PageHero, { ExploreTiles } from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 import { GamingListing } from '../components/Gaming.jsx';
+import { ActivityListing } from '../components/Activity.jsx';
 
 const textOf = (b) => [b.name, categoryLabels(b).join(' '), b.address, b.locality, b.cuisine].join(' ');
 function Results({list,loading,emptyText}){
@@ -100,6 +101,7 @@ export function Hangout() {
     return () => { delete root.dataset.cat; };
   }, [theme]);
   if(tab==='Gaming') return <GamingListing/>;
+  if(['Cafes','Theatres','Parks'].includes(tab)) return <ActivityListing key={tab} tab={tab}/>;
   const list = byCategories(dir.businesses, tab === 'All' ? hangoutPageCategories : hangoutTabs[tab]).filter((b) => matches(q, textOf(b)));
   return (
     <section className="container page">

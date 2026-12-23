@@ -18,7 +18,7 @@ function MenuPhoto({dish}) {
   </div>;
 }
 
-export default function RestaurantMenu({business, menu}) {
+export default function RestaurantMenu({business, menu, previewOnly=false}) {
   const {location} = useAppLocation();
   const {rows, add} = usePlan();
   const [category, setCategory] = useState(null);
@@ -33,7 +33,7 @@ export default function RestaurantMenu({business, menu}) {
   const visible = active ? [[active,sections.get(active)]] : Array.from(sections);
   const sameLocation = business.locationId===location.id;
   const {subtotal,unknown,estimates} = totals(rows);
-  const count = rows.reduce((sum,r)=>sum+r.qty,0);
+  const count = previewOnly?0:rows.reduce((sum,r)=>sum+r.qty,0);
   const changeCategory = key => {
     setCategory(key);
     if (root.current && root.current.getBoundingClientRect().top < 0) root.current.scrollIntoView({block:'start'});
@@ -44,20 +44,20 @@ export default function RestaurantMenu({business, menu}) {
       {[null,...sections.keys()].map(key=><button type="button" key={key??'all'} aria-pressed={active===key} className={'restaurant-menu-chip'+(active===key?' on':'')} onClick={()=>changeCategory(key)}>{key??'All'}</button>)}
     </div>
     <p className="restaurant-menu-note muted small">Illustrations are not actual restaurant photos.{menu.some(d=>d.price==null)&&' Contact the restaurant for current prices.'}</p>
-    {!sameLocation&&<p className="notice">Switch to this restaurant’s location to add dishes to your bucket.</p>}
+    {!sameLocation&&!previewOnly&&<p className="notice">Switch to this restaurant’s location to add dishes to your bucket.</p>}
     {visible.map(([title,items])=><section className="restaurant-menu-section" key={title} aria-label={title}>
       <div className="restaurant-menu-section-title"><h3>{title}</h3><span className="muted small">{items.length} {items.length===1?'dish':'dishes'}</span></div>
       <div className="restaurant-menu-grid">
         {items.map(d=>{
-          const qty=rows.find(r=>r.d.id===d.id&&r.b.id===business.id)?.qty||0;
+          const qty=previewOnly?0:rows.find(r=>r.d.id===d.id&&r.b.id===business.id)?.qty||0;
           return <article className={'restaurant-menu-item'+(qty?' selected':'')} key={d.id}>
             {(d.image||d.images?.length||dishIllustration(d))&&<MenuPhoto dish={d}/>}
             <div className="restaurant-menu-info">
-              <Link className="restaurant-menu-name" to={'/compare?name='+encodeURIComponent(d.name)}>{d.name}</Link>
+              {previewOnly?<strong className="restaurant-menu-name">{d.name}</strong>:<Link className="restaurant-menu-name" to={'/compare?name='+encodeURIComponent(d.name)}>{d.name}</Link>}
               <span className={'restaurant-menu-diet '+(d.diet||'unknown')}><i aria-hidden="true"/>{dietLabels[d.diet]||'Diet not verified'}</span>
               <div className="restaurant-menu-bottom">
                 {d.price!=null&&<span className={'restaurant-menu-price'+(d.price==null?' muted':'')}>{d.price==null?'Price not verified':<>{money(d.price)}{(d.source==='Personal note'||d.source==='Demo')&&<small>Estimate</small>}</>}</span>}
-                {sameLocation&&<button type="button" className="restaurant-menu-add" aria-label={qty?`Add another ${d.name} (${qty} in bucket)`:`Add ${d.name} to bucket`} onClick={()=>add(d,business)}>{qty?<>+ Add <span>{qty}</span></>:'+ Bucket'}</button>}
+                {sameLocation&&!previewOnly&&<button type="button" className="restaurant-menu-add" aria-label={qty?`Add another ${d.name} (${qty} in bucket)`:`Add ${d.name} to bucket`} onClick={()=>add(d,business)}>{qty?<>+ Add <span>{qty}</span></>:'+ Bucket'}</button>}
               </div>
             </div>
           </article>;

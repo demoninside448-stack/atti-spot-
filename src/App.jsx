@@ -15,11 +15,11 @@ import Details from './pages/Details.jsx';
 import { About, Contact, NotFound } from './pages/Static.jsx';
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { getById } = useDirectory();
   const [segment, id] = pathname.split('/').filter(Boolean);
   const detail = id && ['business','restaurants'].includes(segment) ? getById(id) : null;
-  const category = detail?.primaryCategory || (segment==='business'&&isGamingPreview(id)?'gaming':null);
+  const category = new URLSearchParams(search).get('view')==='cafe'&&detail?.categories?.includes('cafe')?'cafe':detail?.primaryCategory || (segment==='business'&&isGamingPreview(id)?'gaming':null);
   const categoryTheme = { cafe:'cafe', gaming:'gaming', theatre:'theatre', park:'parks', tourist:'parks', 'hangout-other':'hangout' }[category];
   const detailPage = categoryTheme || (categoryById[category]?.group === 'shopping' ? 'shopping' : 'restaurants');
   const page = id && ['business','restaurants'].includes(segment) ? detailPage

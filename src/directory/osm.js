@@ -35,6 +35,7 @@ export function toBusiness(e, loc, fetchedAt) {
     categories: [primary, ...tags], locationId: loc.id, address, locality, lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon,
     phone: t.phone || t['contact:phone'] || null, website: t.website || t['contact:website'] || null, openingHours: t.opening_hours || null,
     cuisine: cu || null, diet: t['diet:vegetarian'] === 'only' ? 'veg' : t['diet:vegetarian'] === 'no' ? 'non-veg' : null,
+    ...(primary==='park'?{entryFee:t.fee==='no'?0:null,entryPolicy:t.fee==='no'?'free':t.fee==='yes'?'paid':null,parkFacilities:{accessibility: t.wheelchair==='yes'?'Wheelchair accessible':t.wheelchair==='no'?'Not wheelchair accessible':t.wheelchair==='limited'?'Limited wheelchair access':null,restrooms:t.toilets==='yes'?'Available':t.toilets==='no'?'Not available':null}}:{}),
     verificationStatus: 'unverified', updatedAt: fetchedAt });
   return hasCoords(b) ? b : null;
 }

@@ -1,0 +1,7 @@
+/* Only the requested category listings and park programme. Gaming and shared cards remain untouched. */
+.activity-listing .chips .chip{flex:0 0 auto}
+.activity-listing .chips{flex-wrap:wrap}
+.activity-listing .gaming-list-copy{overflow-wrap:anywhere}
+.activity-listing .tools{flex-wrap:wrap}
+.park-programme .theatre-section-head{margin-bottom:8px}
+.park-programme .theatre-pill{white-space:normal}

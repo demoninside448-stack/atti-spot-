@@ -137,7 +137,7 @@ export default function MapPage() {
           <button className="map-locate" onClick={geo.locate} disabled={geo.loading}><LocateIcon/> My location</button>
         </div>
         </>}<div className="map-hint"><span className="map-hint-dot" aria-hidden="true"/> Tap a dot or place to explore.</div>
-        <details className="map-source-status"><summary>Data sources & status</summary><DataBanner/></details>
+        <details className="map-source-status"><summary>Data sources & status</summary><DataBanner showDetails/></details>
         {geo.message && <p className="small" role="status">{geo.message}{geo.message.startsWith("Centered")&&['local','pins','failed'].includes(state)?' Local streets have limited coverage.':''}</p>}
         <div className="preview-map-status" role="status">
           {descriptions[state]}

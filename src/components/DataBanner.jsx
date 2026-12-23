@@ -2,9 +2,12 @@ import {usePlan} from '../Planner';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { useAppLocation } from '../LocationContext.jsx';
 
-export default function DataBanner() {
+export default function DataBanner({showDetails=false}) {
   const { location } = useAppLocation(); const d=useDirectory();
-  const {offline}=usePlan(); if(offline)return <p className="databar">Low data mode · Saved and local listings only. Samples are marked Demo.</p>;
+  const {offline}=usePlan();
+  // Keep the listing pages visually clean; technical status is available on Map.
+  if(!showDetails)return null;
+  if(offline)return <p className="databar">Low data mode · Saved and local listings only. Samples are marked Demo.</p>;
   const waiting=d.osmStatus==='loading' || d.foodStatus==='loading';
   const error=d.osmStatus==='error'||d.foodStatus==='error';
   return <div className={'databar'+(d.status==='error'?' err':'')} role="status">
