@@ -8,6 +8,16 @@ const server=await createServer({ssr:{noExternal:['leaflet']},server:{middleware
 try{
 const load=async n=>server.ssrLoadModule('/src/'+n+'.jsx');
 const App=(await load('App')).default;
+const {default:VenueGallery,galleryPhotos}=await load('components/VenueGallery');
+const testBusiness={name:'Test shop',image:'/shop-front.webp',images:['/shop-front.webp','/interior.webp','']};
+assert.deepEqual(galleryPhotos(testBusiness,[{image:'/dish.webp'}]).map(x=>x.src),['/shop-front.webp','/interior.webp']);
+assert.deepEqual(galleryPhotos({name:'No photos',images:[]},[{image:'/dish.webp'}]),[]);
+const realGallery=renderToStaticMarkup(React.createElement(VenueGallery,{business:testBusiness,open:true,onOpenChange:()=>{}}));
+assert(realGallery.includes('/shop-front.webp')&&realGallery.includes('/interior.webp')&&!realGallery.includes('Shop photos coming soon.'));
+const emptyGallery=renderToStaticMarkup(React.createElement(VenueGallery,{business:{name:'No photos',images:[]},open:true,onOpenChange:()=>{}}));
+assert.equal((emptyGallery.match(/Shop photos coming soon\./g)||[]).length,2);
+assert(!emptyGallery.includes('<img')&&!emptyGallery.includes('View all'));
+console.log('PASS actual shop gallery and mobile empty state');
 const routePages={...(await load('pages/Listings')), ...(await load('pages/Static')),
  MapPage:(await load('pages/MapPage')).default,Search:(await load('pages/Search')).default,
  Details:(await load('pages/Details')).default,Favourites:(await load('pages/Favourites')).default,
@@ -29,7 +39,7 @@ for(const mode of ['light','dark']){
     if(url==='/business/qa-cafe')assert(!out.includes('</section>0</div>'),'Stray zero in empty cafe');
     if(url.includes('category=Cafes'))assert(out.includes('gaming-thumbnail')&&out.includes('Illustration'));
     if(url==='/restaurants')assert(!out.includes('additional restaurant records'));
-    if(url==='/business/al-mohideen-biryani-attur'){assert.equal((out.match(/class="restaurant-menu-item/g)||[]).length,27);assert(out.includes('venue-gallery-card')&&out.includes('venue-photos-trigger')&&out.includes('Menu illustrations')&&out.includes('not actual restaurant photos')&&out.includes('atti-back'));} 
+    if(url==='/business/al-mohideen-biryani-attur'){assert.equal((out.match(/class="restaurant-menu-item/g)||[]).length,27);assert(out.includes('venue-gallery-card')&&out.includes('venue-photos-trigger')&&out.includes('Shop photos coming soon.')&&!out.includes('Menu illustrations')&&out.includes('not actual restaurant photos')&&out.includes('atti-back'));} 
     if(url.startsWith('/compare')){assert(out.includes('compare-actions')&&out.includes('atti-back')&&out.includes('class="atti-action"')&&out.includes('favourite-star')&&!out.includes('>Save</button>'));}
     if(url==='/bucket')assert(!out.includes('Saved dishes &amp; places'));
     if(url==='/favourites')assert(out.includes('Tap the star'));

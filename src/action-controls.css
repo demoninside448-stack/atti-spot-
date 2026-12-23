@@ -56,3 +56,4 @@
 .favourite-copy .atti-action{min-height:36px;padding:5px 9px;font-size:.82rem}
 @media(max-width:1150px){.nav .favourites-nav{display:flex;justify-content:flex-start}}
 @media(max-width:400px){.favourite-photo{width:76px}.favourite-row{gap:8px}}
+.venue-gallery-empty{margin:12px 0 0;padding:18px 12px;border:1px dashed var(--border);border-radius:12px;text-align:center;background:var(--bg)}

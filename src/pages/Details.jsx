@@ -91,7 +91,7 @@ export default function Details() {
         {(b.openingHours||b.phone)&&<div className="venue-card venue-row"><Icon name="clock"/><div><strong>Opening hours</strong>{b.openingHours||'Call to confirm hours'}</div></div>}
         {site&&<div className="venue-card"><a href={site} target="_blank" rel="noreferrer">Visit website ↗</a></div>}
         {!sample&&<PlaceInfo key={id} b={b}/>}
-        <VenueGallery key={id} business={b} menu={menu} open={galleryOpen} onOpenChange={setGalleryOpen}/>
+        <VenueGallery key={id} business={b} open={galleryOpen} onOpenChange={setGalleryOpen}/>
         {b.source==='OpenStreetMap'&&<small className="venue-attribution"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>}
         {b.source==='IndiaRestros'&&<small className="venue-attribution">{b.sourceUrl&&<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source record</a>} · <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">Attribution</a></small>}
       </aside>
