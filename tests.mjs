@@ -90,7 +90,7 @@ assert.equal(activityInfo('Theatres',example,[],clock).rate,100);
 assert.equal(activityInfo('Theatres',example,[],new Date('2026-12-25')).rate,null);
 console.log('20 cafe, theatre and park listing checks passed');
 
-import {examplesFor,collectionFor,displayCover} from './src/directory/gameCatalog.js';
+import {examplesFor,collectionFor,displayCover,coverFrame} from './src/directory/gameCatalog.js';
 import {readFileSync as readCoverFile,readdirSync as listCoverFiles} from 'node:fs';
 assert.deepEqual(['PS2','PS4','PS5'].map(id=>examplesFor(id).length),[11,9,4]);
 assert(examplesFor('PS2').some(g=>g.name==='God of War II'));
@@ -125,3 +125,21 @@ assert(nehru&&nehru.primaryCategory==='park'&&nehru.source==='Manual');
 assert(nehru.lat>11.59&&nehru.lat<11.60&&nehru.lng>78.59&&nehru.lng<78.60);
 assert(nehru.entryFee===null&&nehru.openingHours===null&&nehru.verificationStatus==='unverified');
 console.log('Owner-selected catalogue, all 22 local cover files and park checks passed');
+
+// Verify the exact cover windows for padded files/wraparound cover.
+const framed=['PS2','PS4','PS5'].flatMap(examplesFor).filter(g=>g.coverCrop);
+assert.equal(framed.length,4); // three unique images, one shared PS4/PS5 cover
+for(const game of framed){
+  const {sourceWidth,sourceHeight,x,y,width,height}=game.coverCrop;
+  const style=coverFrame(game);
+  const frameW=sourceWidth/(parseFloat(style.width)/100);
+  const frameH=sourceHeight/(parseFloat(style.height)/100);
+  const frameX=-parseFloat(style.left)/100*frameW;
+  const frameY=-parseFloat(style.top)/100*frameH;
+  assert(Math.abs(frameW/frameH-3/4)<.000001);
+  assert(frameX>=x-.001&&frameX+frameW<=x+width+.001);
+  assert(frameY>=y-.001&&frameY+frameH<=y+height+.001);
+  assert(x+width<=sourceWidth&&y+height<=sourceHeight);
+}
+assert.equal(coverFrame(examplesFor('PS2')[0]),undefined);
+console.log('Cover crop geometry verified; source artwork preserved.');

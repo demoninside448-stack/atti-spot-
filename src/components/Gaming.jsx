@@ -5,7 +5,7 @@ import {useDirectory} from '../DirectoryContext.jsx';
 import {matches,byCategories} from '../directory/index.js';
 import {CONSOLE_IDS,consoleName,consolesFor,previewGaming,gamingPreviewRecord,isGamingPreview} from '../directory/gaming.js';
 import {SearchBar,Chips,Empty,StatusBadge} from './Cards.jsx';
-import {collectionFor,displayCover} from '../directory/gameCatalog.js';
+import {collectionFor,displayCover,coverFrame} from '../directory/gameCatalog.js';
 import PageHero from './PageHero.jsx';
 import categoryPhoto from '../assets/cards/Gaming.webp';
 import ps2 from '../assets/gaming/PS2.webp';
@@ -82,7 +82,7 @@ function GameCoverCard({game}){
   const [broken,setBroken]=useState(false);
   const cover=displayCover(game);
   return <article className="gaming-cover-card">
-    {cover&&!broken?<div className={'gaming-cover-art'+(game.frontOnly?' gaming-cover-art--front':'')}><img src={cover} alt={game.name+' cover artwork'} loading="lazy" decoding="async" onError={()=>setBroken(true)}/></div>:
+    {cover&&!broken?<div className={'gaming-cover-art'+(game.frontOnly?' gaming-cover-art--front':'')}><img src={cover} style={coverFrame(game)} alt={game.name+' cover artwork'} loading="lazy" decoding="async" onError={()=>setBroken(true)}/></div>:
       <div className="gaming-cover-art gaming-cover-placeholder"><strong>{game.name}</strong></div>}
     <div className="gaming-cover-copy"><strong>{game.name}</strong><span className="small muted">{game.genre}</span>{game.note&&<span className="small muted">{game.note}</span>}</div>
   </article>;

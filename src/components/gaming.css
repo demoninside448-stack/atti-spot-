@@ -55,7 +55,7 @@
 .gaming-cover-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;align-items:stretch}
 .gaming-cover-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
 .gaming-cover-art{position:relative;aspect-ratio:3/4;width:100%;background:var(--surface-2);overflow:hidden;display:grid;place-items:center}
-.gaming-cover-art img{width:100%;height:100%;object-fit:contain;display:block}
+.gaming-cover-art img{position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center top;display:block}
 .gaming-cover-placeholder{background:linear-gradient(140deg,var(--surface-2),var(--surface));text-align:center;align-content:center;gap:10px;padding:10px;overflow-wrap:anywhere}
 .gaming-cover-copy{display:flex;flex-direction:column;gap:4px;padding:10px;overflow-wrap:anywhere}
 .gaming-cover-copy strong{line-height:1.28;font-size:.92rem}
@@ -100,7 +100,6 @@
   mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
 }
 .gaming-compact-photo small{left:auto;right:5px}
-.gaming-cover-art--front img{object-fit:cover;object-position:right center}
 @media(max-width:650px){
   .gaming-compact-copy{width:62%}
   .gaming-compact-photo{width:57%;mask-image:linear-gradient(90deg,transparent 0%,#000 43%)}

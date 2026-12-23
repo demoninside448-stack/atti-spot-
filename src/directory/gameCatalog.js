@@ -5,7 +5,9 @@ const entry=(name,genre,file,extra={})=>({
   name,genre,cover:file?'/game-covers/'+file+'.webp':null,
   ...extra
 });
-const godOfWar2018=entry('God of War (2018)','Action adventure','ps4-god-of-war-2018');
+// Pixel bounds of the actual artwork on the few supplied images containing
+// background margins or a full front/back wrap. Original WebP files are retained.
+const godOfWar2018=entry('God of War (2018)','Action adventure','ps4-god-of-war-2018',{coverCrop:{sourceWidth:185,sourceHeight:220,x:18,y:10,width:155,height:200}});
 const catalogue={
   PS2:[
     entry('God of War','Action adventure','ps2-god-of-war'),
@@ -25,7 +27,7 @@ const catalogue={
     entry('Gran Turismo 7','Racing','ps4-gran-turismo-7'),
     entry('WWE 2K25','Wrestling','ps4-wwe-2k25'),
     entry('Ghost of Tsushima','Action adventure','ps4-ghost-of-tsushima'),
-    entry('Call of Duty: Modern Warfare II','Shooter','ps4-modern-warfare-ii'),
+    entry('Call of Duty: Modern Warfare II','Shooter','ps4-modern-warfare-ii',{coverCrop:{sourceWidth:220,sourceHeight:220,x:35,y:14,width:150,height:192}}),
     entry('Call of Duty: Modern Warfare III','Shooter','ps4-modern-warfare-iii'),
     entry('God of War III Remastered','Action adventure','ps4-god-of-war-iii'),
     godOfWar2018,
@@ -33,7 +35,7 @@ const catalogue={
   ],
   PS5:[
     entry('Cricket 26','Sports','ps5-cricket-26'),
-    entry('WWE 2K24','Wrestling','ps5-wwe-2k24',{frontOnly:true}),
+    entry('WWE 2K24','Wrestling','ps5-wwe-2k24',{frontOnly:true,coverCrop:{sourceWidth:404,sourceHeight:220,x:215,y:0,width:189,height:220}}),
     {...godOfWar2018,note:'PS4 edition · playable on PS5'},
     entry('Grand Theft Auto VI','Action adventure','ps5-gta-vi')
   ]
@@ -46,4 +48,21 @@ export function collectionFor(console,{demo=false}={}){
 }
 export function displayCover(game){
   return /^\/game-covers\/[a-z0-9-]+\.webp$/.test(game?.cover||'')?game.cover:null;
+}
+
+// Largest centered 3:4 rectangle inside the actual cover bounds. The complete
+// source is scaled uniformly and clipped by the artwork viewport; no stretching.
+export function coverFrame(game){
+  const crop=game?.coverCrop;
+  if(!crop)return undefined;
+  const {sourceWidth,sourceHeight,x,y,width,height}=crop;
+  const ratio=3/4;
+  const frameWidth=Math.min(width,height*ratio),frameHeight=frameWidth/ratio;
+  const frameX=x+(width-frameWidth)/2,frameY=y+(height-frameHeight)/2;
+  return {
+    width:(sourceWidth/frameWidth*100)+'%',
+    height:(sourceHeight/frameHeight*100)+'%',
+    left:(-frameX/frameWidth*100)+'%',
+    top:(-frameY/frameHeight*100)+'%'
+  };
 }
