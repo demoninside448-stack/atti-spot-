@@ -20,12 +20,13 @@ function ActivityCard({b,tab,info,sample}){
   const actual=b.image||b.images?.[0];
   const [broken,setBroken]=useState(null);
   const real=actual&&actual!==broken;
+  const textOnly=tab==='Cafes'&&!real;
   const query=new URLSearchParams();
   if(tab==='Cafes')query.set('view','cafe');
   if(sample||b.source==='Demo')query.set('sample','1');
   const to='/business/'+encodeURIComponent(b.id)+(query.size?'?'+query:'');
-  return <Link className="gaming-list-card" to={to} aria-label={'View '+b.name}>
-    <div className="gaming-thumbnail"><img src={real?actual:photos[tab]} alt={real?b.name:ACTIVITY[tab].title+' illustration'} loading="lazy" decoding="async" onError={()=>setBroken(actual)}/>{!real&&<small>Illustration</small>}</div>
+  return <Link className={'gaming-list-card'+(textOnly?' cafe-list-compact':'')} to={to} aria-label={'View '+b.name}>
+    <div className="gaming-thumbnail">{textOnly?<span className="cafe-list-mark" aria-hidden="true">☕</span>:<><img src={real?actual:photos[tab]} alt={real?b.name:ACTIVITY[tab].title+' illustration'} loading="lazy" decoding="async" onError={()=>setBroken(actual)}/>{!real&&<small>Illustration</small>}</>}</div>
     <div className="gaming-list-copy">
       <h2>{b.name}</h2>
       <p className="muted small">📍 {b.locality||b.address||'Location not listed'}</p>
@@ -60,7 +61,7 @@ export function ActivityListing({tab}){
     <Chips options={cfg.filters} value={filter} onChange={v=>update('filter',v)}/>
     {!sample&&<div className="tools"><Sort value={sort} set={setSort} prices={tab!=='Cafes'}/><label><input type="checkbox" checked={openOnly} onChange={e=>setOpenOnly(e.target.checked)}/> Open now · known hours</label></div>}
     <div className="gaming-list" aria-label={cfg.title+' listings'}>{list.map(({b,info})=><ActivityCard key={b.id} b={b} tab={tab} info={info} sample={sample}/>)}</div>
-    {!list.length&&<Empty text={dir.osmStatus==='loading'&&!sample&&!all.length?'Loading additional places…':'No '+cfg.title.toLowerCase()+' match your search in '+location.name+'.'}/>}
+    {!list.length&&<Empty text={dir.osmStatus==='loading'&&!sample&&!all.length?'Loading additional places…':!all.length&&!sample?'No '+cfg.title.toLowerCase()+' have been listed in '+location.name+' yet.':'No '+cfg.title.toLowerCase()+' match your search in '+location.name+'.'}/>}
     {!sample&&dir.osmStatus==='error'&&<div className="gaming-source-note small muted">Live map listings unavailable. Any local listings remain visible. <button className="chip" onClick={dir.retry}>Retry</button></div>}
     <div className="gaming-preview-link small"><Link to={'/hangout?category='+tab+(sample?'':'&sample=1')}>{sample?'← View real listings':'View sample layout'}</Link></div>
   </section>;

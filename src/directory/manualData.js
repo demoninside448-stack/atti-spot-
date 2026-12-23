@@ -137,6 +137,24 @@ const raw = [
     "locality": "Attur",
     "verificationStatus": "unverified",
     "updatedAt": "2026-12-23"
+  },
+  // Name and locality corroborated by a local school (rkeducationattur.com)
+  // and OneFiveNine. Position is the centre of the independently listed plus code
+  // HHWV+J99 (Trip.com). Entrance, fees, facilities, and hours are not verified.
+  {
+    id:'nehru-childrens-park-attur',
+    name:"Nehru Children's Park",
+    categories:['park'],
+    source:'Manual',
+    locationId:'attur',
+    locality:'Gandhi Nagar, Attur',
+    address:'Gandhi Nagar, Attur, Tamil Nadu 636102',
+    lat:11.5965375,
+    lng:78.593484375,
+    sourceUrl:'https://www.onefivenine.com/india/Listing/Town/parks/Salem/Attur',
+    description:'Public park in Gandhi Nagar. Check local access, opening hours and facilities before visiting. Map pin is based on the listed area.',
+    verificationStatus:'unverified',
+    updatedAt:'2026-12-23'
   }
 ];
 export const manualBusinesses = raw.map(normalizeBusiness);

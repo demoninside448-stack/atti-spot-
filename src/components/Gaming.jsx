@@ -11,13 +11,9 @@ import categoryPhoto from '../assets/cards/Gaming.webp';
 import ps2 from '../assets/gaming/PS2.webp';
 import ps4 from '../assets/gaming/PS4.webp';
 import ps5 from '../assets/gaming/PS5.webp';
-import football from '../assets/gaming/football.webp';
-import racing from '../assets/gaming/racing.webp';
-import fighting from '../assets/gaming/fighting.webp';
 import './gaming.css';
 
 const consolePhoto={PS2:ps2,PS4:ps4,PS5:ps5};
-const gameGenrePhoto={Sports:football,Racing:racing,Fighting:fighting};
 const detailLink=(b,sample=false)=>'/business/'+encodeURIComponent(b.id)+(sample?'?sample=1':'');
 const consoleLink=(b,id,sample=false)=>'/business/'+encodeURIComponent(b.id)+'/console/'+id+(sample?'?sample=1':'');
 const gameSearch=b=>consolesFor(b).flatMap(c=>[c.id,consoleName(c.id),...c.games]).join(' ');
@@ -84,12 +80,11 @@ export function GamingConsoleList({business,sample=false}){
 }
 function GameCoverCard({game}){
   const [broken,setBroken]=useState(false);
-  const cover=displayCover(game,import.meta.env.DEV);
-  const fallback=gameGenrePhoto[game.genre];
-  const image=cover&&!broken?cover:fallback;
+  const cover=displayCover(game);
   return <article className="gaming-cover-card">
-    {image?<div className="gaming-cover-art"><img src={image} alt={cover&&!broken?game.name+' cover artwork':game.genre+' illustration'} loading="lazy" decoding="async" onError={()=>{if(cover&&!broken)setBroken(true)}}/>{(!cover||broken)&&<small>Illustration</small>}</div>:<div className="gaming-cover-art gaming-cover-placeholder"><span aria-hidden="true">🎮</span></div>}
-    <div className="gaming-cover-copy"><strong>{game.name}</strong><span className="small muted">{game.genre}</span>{game.source&&<a className="small" href={game.source} target="_blank" rel="noopener noreferrer">View cover & details ↗</a>}</div>
+    {cover&&!broken?<div className="gaming-cover-art"><img src={cover} alt={game.name+' cover artwork'} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setBroken(true)}/></div>:
+      <div className="gaming-cover-art gaming-cover-placeholder"><strong>{game.name}</strong></div>}
+    <div className="gaming-cover-copy"><strong>{game.name}</strong><span className="small muted">{game.genre}</span>{game.note&&<span className="small muted">{game.note}</span>}</div>
   </article>;
 }
 export function GamingConsolePage(){
@@ -112,9 +107,9 @@ export function GamingConsolePage(){
       <div className="gaming-compact-photo"><img src={consolePhoto[c.id]} alt={consoleName(c.id)+' illustration'} decoding="async"/><small>Console illustration</small></div>
     </header>
     <div className="gaming-collection-title"><h2>{collection.example?'Game collection':'Available games'}</h2></div>
-    {collection.example&&<p className="gaming-collection-note small muted">{b.source==='Demo'?'Example games · not a real centre’s inventory.':'Example games for '+c.id+' · availability at this centre is not confirmed.'}</p>}
+    {collection.example&&<p className="gaming-collection-note small muted">{b.source==='Demo'?'Example games · not a real centre’s inventory.':'Game catalogue for '+c.id+' · confirm availability with the centre.'}</p>}
     {collection.items.length?<div className="gaming-cover-grid">{collection.items.map(game=><GameCoverCard key={game.name} game={game}/>)}</div>:<Empty text="Game list not confirmed. Contact the centre for the current selection."/>}
-    {collection.items.some(game=>game.source)&&<p className="gaming-cover-credit small muted">Game references: <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a>. Artwork belongs to its respective rights holders.</p>}
+    {collection.items.some(game=>game.source)&&<p className="gaming-cover-credit small muted">Cover artwork: <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a>. Artwork belongs to its respective rights holders.</p>}
     <Link className="btn gaming-back-to" to={detailLink(b,sample)}>← Back to consoles</Link>
   </section>
 }

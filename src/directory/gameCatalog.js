@@ -1,32 +1,49 @@
-// Reference catalogue, not a gaming centre's inventory.
-// URLs were checked against each game's IGDB press kit. No cover files are copied.
-// Rights for publishing these specific cover images have not yet been cleared.
-// The reference covers are only enabled in local dev. Published builds use original
-// genre illustrations until the owner confirms the required permissions.
-const entry=(name,genre,slug,url)=>({name,genre,source:'https://www.igdb.com/games/'+slug+'/presskit',cover:url,publicationAllowed:false});
-const gta=entry('Grand Theft Auto: San Andreas','Action','grand-theft-auto-san-andreas','https://images.igdb.com/igdb/image/upload/t_cover_big/co2lb9.jpg');
-const vice=entry('Grand Theft Auto: Vice City','Action','grand-theft-auto-vice-city','https://images.igdb.com/igdb/image/upload/t_cover_big/co2lbb.jpg');
-const colossus=entry('Shadow of the Colossus','Adventure','shadow-of-the-colossus','https://images.igdb.com/igdb/image/upload/t_cover_big/co1ozz.jpg');
-const fifa=entry('FIFA 23','Sports','fifa-23','https://images.igdb.com/igdb/image/upload/t_cover_big/co4zw5.jpg');
-const gran=entry('Gran Turismo 7','Racing','gran-turismo-7','https://images.igdb.com/igdb/image/upload/t_cover_big/co2g84.jpg');
-const ratchet=entry('Ratchet & Clank','Adventure','ratchet-and-clank','https://images.igdb.com/igdb/image/upload/t_cover_big/co230k.jpg');
-const horizon=entry('Horizon Forbidden West','Adventure','horizon-forbidden-west','https://images.igdb.com/igdb/image/upload/t_cover_big/co2gvu.jpg');
-const tekken=entry('Tekken 8','Fighting','tekken-8','https://images.igdb.com/igdb/image/upload/t_cover_big/co7lbb.jpg');
-const astro=entry('Astro Bot','Adventure','astro-bot','https://images.igdb.com/igdb/image/upload/t_cover_big/coba3k.jpg');
-const rift=entry('Ratchet & Clank: Rift Apart','Adventure','ratchet-and-clank-rift-apart','https://images.igdb.com/igdb/image/upload/t_cover_big/co2str.jpg');
-
+// Owner-selected reference catalogue. Games listed here are NOT a venue inventory.
+// Artwork links point to the actual covers displayed by the public IGDB press kits.
+// No cover art is copied or modified; display references with visible attribution.
+// Each artwork remains the property of its rights holder; confirm reuse permissions
+// before commercial publication. Links can be disabled independently if necessary.
+const entry=(name,genre,slug,coverId,extra={})=>({
+  name,genre,source:'https://www.igdb.com/games/'+slug+'/presskit',
+  cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/'+coverId+'.webp',
+  ...extra
+});
+const godOfWar2018=entry('God of War (2018)','Action adventure','god-of-war--1','cobkt6');
 const catalogue={
-  PS2:[gta,vice,colossus],
-  PS4:[fifa,gran,ratchet,horizon],
-  PS5:[tekken,gran,astro,rift,fifa]
+  PS2:[
+    entry('God of War','Action adventure','god-of-war','co3ddc'),
+    entry('God of War II','Action adventure','551','co3dik'),
+    entry('Need for Speed: Most Wanted (2005)','Racing','need-for-speed-most-wanted','co209j'),
+    entry('Grand Theft Auto: Vice City','Action adventure','grand-theft-auto-vice-city','co2lbb'),
+    entry('Grand Theft Auto: San Andreas','Action adventure','grand-theft-auto-san-andreas','co2lb9'),
+    entry('Resident Evil 4 (2005)','Survival horror','resident-evil-4--2','co2wki'),
+    entry('WWE SmackDown! Here Comes the Pain','Wrestling','wwe-smackdown-here-comes-the-pain','co4ico'),
+    entry('Downhill Domination','Racing','downhill-domination','co3h0v')
+  ],
+  PS4:[
+    entry('Grand Theft Auto V','Action adventure','grand-theft-auto-v','co2lbd'),
+    entry('Gran Turismo 7','Racing','gran-turismo-7','co2g84'),
+    entry('WWE 2K25','Wrestling','wwe-2k25','co9c1v'),
+    entry('Ghost of Tsushima','Action adventure','ghost-of-tsushima','co2crj'),
+    entry('Call of Duty: Modern Warfare II','Shooter','call-of-duty-modern-warfare-ii','co4sbw'),
+    entry('Call of Duty: Modern Warfare III','Shooter','call-of-duty-modern-warfare-iii','co7ctx'),
+    entry('God of War III Remastered','Action adventure','god-of-war-iii-remastered','co3koh'),
+    godOfWar2018,
+    entry('Resident Evil 4 (2023)','Survival horror','resident-evil-4--1','co6bo0')
+  ],
+  PS5:[
+    entry('Cricket 26','Sports','cricket-26','coav6j'),
+    entry('WWE 2K26','Wrestling','wwe-2k26','cobebd'),
+    {...godOfWar2018,note:'PS4 edition · playable on PS5'},
+    entry('Grand Theft Auto VI','Action adventure','grand-theft-auto-vi','cocv1v')
+  ]
 };
 export const examplesFor=id=>catalogue[id]||[];
 export function collectionFor(console,{demo=false}={}){
   const examples=examplesFor(console.id);
-  // Demo or unconfirmed titles never become real venue availability records.
   if(demo||!console.games?.length)return {example:true,items:examples};
-  return {example:false,items:console.games.map(name=>examples.find(g=>g.name.toLowerCase()===name.toLowerCase())||{name,genre:'Other',cover:null,source:null,publicationAllowed:false})};
+  return {example:false,items:console.games.map(name=>examples.find(g=>g.name.toLowerCase()===name.toLowerCase())||{name,genre:'Other',cover:null,source:null})};
 }
-export function displayCover(game,localPreview=false){
-  return (localPreview||game?.publicationAllowed===true)&&/^https:\/\/images\.igdb\.com\/igdb\/image\/upload\/t_cover_big\/[a-zA-Z0-9]+\.jpg$/.test(game?.cover||'')?game.cover:null;
+export function displayCover(game){
+  return /^https:\/\/images\.igdb\.com\/igdb\/image\/upload\/t_cover_big\/[a-zA-Z0-9]+\.(?:webp|jpg)$/.test(game?.cover||'')?game.cover:null;
 }

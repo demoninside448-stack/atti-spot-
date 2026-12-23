@@ -65,7 +65,7 @@ export function BusinessCard({ b, selected, onShowOnMap }) {
         <Status b={b}/><p className="muted small">{b.locality || b.address || ''}</p>
         {!verified && <p className="small notv">Details not verified</p>}
         {b.source === 'IndiaRestros' && b.description && <p className="muted small">{b.description}</p>}
-        {b.source === 'IndiaRestros' && b.sourceUrl && <a className="small source-link" href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Data source</a>}
+        {b.source === 'IndiaRestros' && b.sourceUrl && <a className="small source-link muted" href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source</a>}
         <Save b={b}/>{b.rate!=null&&<span> ₹{b.rate} / {b.rateUnit}</span>}{onShowOnMap && <button className="chip" onClick={onShowOnMap}>📍 Show on map</button>}
       </div>
     </article>

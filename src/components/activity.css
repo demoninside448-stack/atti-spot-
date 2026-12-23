@@ -5,3 +5,14 @@
 .activity-listing .tools{flex-wrap:wrap}
 .park-programme .theatre-section-head{margin-bottom:8px}
 .park-programme .theatre-pill{white-space:normal}
+
+/* Café listings without actual venue photos: compact, honest, no repeated stock photo. */
+.activity-listing .cafe-list-compact{grid-template-columns:68px minmax(0,1fr) auto;min-height:104px;align-items:center}
+.activity-listing .cafe-list-compact .gaming-thumbnail{display:grid;place-items:center;background:transparent;min-height:0}
+.cafe-list-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--surface-2);border:1px solid var(--border);font-size:1.25rem}
+.activity-listing .cafe-list-compact .gaming-list-copy{padding:12px 8px}
+@media(max-width:460px){.activity-listing .cafe-list-compact{grid-template-columns:57px minmax(0,1fr) auto}.cafe-list-mark{width:37px;height:37px;font-size:1.1rem}}
+
+/* Keep provider attribution available without becoming a navigation CTA. */
+.venue .venue-attribution a{color:var(--muted);font-size:.74rem;text-decoration:underline;text-underline-offset:2px}
+.card .source-link.muted{color:var(--muted);font-size:.74rem;text-decoration:underline;text-underline-offset:2px}

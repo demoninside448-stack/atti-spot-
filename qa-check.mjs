@@ -1,0 +1,35 @@
+import {createServer} from 'vite';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {MemoryRouter} from 'react-router-dom';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const server=await createServer({ssr:{noExternal:['leaflet']},server:{middlewareMode:true,hmr:false},appType:'custom',plugins:[{name:'stub-leaflet',enforce:'pre',resolveId(id){if(id==='leaflet')return '\0stub'},load(id){if(id==='\0stub')return 'export default {}'}}]});
+try{
+const load=async n=>server.ssrLoadModule('/src/'+n+'.jsx');
+const App=(await load('App')).default;
+const {ThemeProvider}=await load('ThemeContext'),{DirectoryProvider}=await load('DirectoryContext'),{LocationProvider}=await load('LocationContext');
+const {Planner}=await load('Planner');const h=React.createElement;
+const fixture={id:'qa-cafe',source:'OpenStreetMap',verificationStatus:'unverified',name:'QA Cafe',categories:['cafe'],primaryCategory:'cafe',locationId:'attur',locality:'Attur',lat:11.6,lng:78.6,description:'',images:[],facilities:[],offers:[]};
+const fixtureCache=JSON.stringify({fetchedAtMs:Date.now(),items:[fixture]});
+const routes={
+'/':'Discover','/map':'Map: Attur','/restaurants':'Al-Mohideen','/food':'Biryani','/food?dish=Biryani':'Mutton Biryani','/shopping':'Shopping is on its way!','/hangout':'AJ Gaming World','/hangout?category=Theatres':'Padmalaya Theatre','/hangout?category=Gaming':'AJ Gaming World','/hangout?category=Cafes':'QA Cafe','/hangout?category=Parks':"Nehru Children","/business/qa-cafe":"Menu items and prices have not been confirmed yet.",'/business/aj-gaming-world-attur':'Available consoles','/business/aj-gaming-world-attur/console/PS2':'Downhill Domination','/business/aj-gaming-world-attur/console/PS4':'WWE 2K25','/business/aj-gaming-world-attur/console/PS5':'Grand Theft Auto VI','/business/vishwanath-cineplex-attur':'Single screen','/business/nehru-childrens-park-attur':'Activities','/business/al-mohideen-biryani-attur':'9787276158','/bucket':'My food bucket','/about':'About','/contact':'Contact'};
+for(const mode of ['light','dark']){
+  global.document={documentElement:{dataset:{theme:mode}}};
+  global.localStorage={getItem:k=>k==='atti-spot:theme'?mode:k==='atti-spot:osm:v1:attur'?fixtureCache:null};
+  for(const [url,match] of Object.entries(routes)){
+    const out=renderToStaticMarkup(h(MemoryRouter,{initialEntries:[url]},h(ThemeProvider,null,h(LocationProvider,null,h(Planner,null,h(DirectoryProvider,null,h(App)))))));
+    assert(out.includes(match),url+' missing '+match);
+    assert(out.includes('role="switch" aria-checked="'+(mode==='dark')+'"'));
+    if(url.includes('/console/')){assert.equal((out.match(/class="gaming-cover-card"/g)||[]).length,url.endsWith('PS2')?8:url.endsWith('PS4')?9:4);assert(!/View cover|View artwork|View cover &amp; details/.test(out));}
+    if(url==='/business/qa-cafe')assert(!out.includes('</section>0</div>'),'Stray zero in empty cafe');
+    if(url.includes('category=Cafes'))assert(out.includes('cafe-list-compact'));
+    if(url==='/restaurants')assert(!out.includes('additional restaurant records'));
+    if(url==='/business/al-mohideen-biryani-attur')assert.equal((out.match(/class="restaurant-menu-item/g)||[]).length,27);
+    console.log('PASS',mode,url);
+  }
+}
+const styles=readFileSync('src/components/gaming.css','utf8');
+assert(styles.includes('repeat(5,minmax(0,1fr))')&&styles.includes('repeat(3,minmax(0,1fr))')&&styles.includes('repeat(2,minmax(0,1fr))'));
+console.log('Responsive grid breakpoints present (browser QA separately).');
+}finally{await server.close()}

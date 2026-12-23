@@ -57,7 +57,7 @@ export function Compare(){
  {!entries.length&&<p>No matching menus here.</p>}
  {entries.map(d=>{const b=dir.getById(d.businessId);if(!b)return null
  return <article className="panel" key={b.id}><div className="tools"><h3>{b.name}</h3><strong>{d.price==null?'Price not verified':(d.source==='Personal note'?'My estimate · ':'')+money(d.price)}</strong></div>
- <p>{d.diet||'Diet not verified'} · {Number.isFinite(km(l,b))?km(l,b).toFixed(1)+' km':'Distance unknown'} · {b.source==='Demo'?'Demo listing':b.source==='IndiaRestros'?(b.sourceUrl?<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Data source</a>:'Directory listing'):b.source}</p><Status b={b}/>
+ <p>{d.diet||'Diet not verified'} · {Number.isFinite(km(l,b))?km(l,b).toFixed(1)+' km':'Distance unknown'} · {b.source==='Demo'?'Demo listing':b.source==='IndiaRestros'?(b.sourceUrl?<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source</a>:'Directory listing'):b.source}</p><Status b={b}/>
  <div className="tools"><Add d={d} b={b}/><Save d={d} b={b}/><Link to={'/business/'+b.id} state={{openMenu:true}}>More from this restaurant</Link>
  {b.phone&&<a href={'tel:'+b.phone}>Call</a>}{b.source!=='Demo'&&Number.isFinite(km(l,b))&&<a href={b.mapsUrl||'https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lng} target="_blank" rel="noreferrer">Directions ↗</a>}</div></article>})}</section>
 }

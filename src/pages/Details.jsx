@@ -53,7 +53,7 @@ export default function Details() {
     {['facilities','offers'].map(k=>b[k]?.length>0&&<p key={k}><strong>{k==='offers'?'Offers':'Facilities'}</strong><br/>{b[k].join(' · ')}</p>)}
     {!!b.images?.length&&<div className="grid">{b.images.map(src=><img key={src} src={src} width="100%" alt={b.name}/>)}</div>}
   </>;
-  const about=b.description||b.images?.length||b.offers?.length||b.facilities?.length;
+  const about=Boolean(b.description||b.images?.length||b.offers?.length||b.facilities?.length);
   return <section className={'venue'+(gaming?' gaming-venue':'')} key={id}>
     {b.locationId!==location.id&&<p className="notice">This place is in {city}. Your selected location is {location.name}.</p>}
     <header className="venue-hero">
@@ -88,7 +88,7 @@ export default function Details() {
         {site&&<div className="venue-card"><a href={site} target="_blank" rel="noreferrer">Visit website ↗</a></div>}
         {!sample&&<PlaceInfo key={id} b={b}/>}
         {b.source==='OpenStreetMap'&&<small className="venue-attribution"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>}
-        {b.source==='IndiaRestros'&&<small className="venue-attribution">{b.sourceUrl&&<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Data source</a>} · <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">Sources and licences</a></small>}
+        {b.source==='IndiaRestros'&&<small className="venue-attribution">{b.sourceUrl&&<a href={b.sourceUrl} target="_blank" rel="noopener noreferrer" title="Restaurant data source: IndiaRestros">Source record</a>} · <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">Attribution</a></small>}
       </aside>
     </div>
   </section>

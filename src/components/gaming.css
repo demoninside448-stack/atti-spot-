@@ -38,38 +38,39 @@
 @media(min-width:900px){.gaming-listing .gaming-list{grid-template-columns:repeat(2,minmax(0,1fr))}.gaming-listing .page-hero{min-height:220px}.gaming-console-page{max-width:780px}.gaming-list-card{min-height:145px}}
 @media(max-width:460px){.gaming-listing .page-hero.page-hero--photo{min-height:150px;height:150px}.gaming-listing .page-hero h1{font-size:1.8rem}.gaming-list-copy{padding:10px 8px}.gaming-list-copy h2,.gaming-list-copy h3{font-size:1rem}.gaming-chevron{margin-right:9px}.gaming-list-card{min-height:112px}.gaming-tag{padding:2px 7px}.gaming-console-hero{aspect-ratio:16/10}}
 
-/* Console-detail-only: compact hero and poster grid, matching the approved gaming theme. */
-.gaming-console-collection{max-width:1060px}
-.gaming-compact-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:190px;max-height:270px;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--surface)}
-.gaming-compact-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding:20px 26px;min-width:0}
-.gaming-compact-copy .gaming-back{padding:0;min-height:30px;font-size:.9rem}
-.gaming-compact-copy h1{margin:0;font-size:clamp(1.4rem,3vw,2.1rem);line-height:1.15;overflow-wrap:anywhere}
+/* Console detail only. Preserve the approved console art and site-wide theme. */
+.container.gaming-console-collection{max-width:1080px}
+.gaming-compact-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;min-height:174px;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--surface)}
+.gaming-compact-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px;padding:16px 22px;min-width:0}
+.gaming-compact-copy .gaming-back{padding:0;min-height:24px;font-size:.88rem}
+.gaming-compact-copy h1{margin:0;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15;overflow-wrap:anywhere}
 .gaming-compact-copy p{margin:0}
-.gaming-compact-copy .btn{margin-top:6px;white-space:nowrap}
-.gaming-compact-photo{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:#251d29}
-.gaming-compact-photo img{display:block;width:100%;height:100%;max-height:270px;object-fit:contain}
-.gaming-compact-photo small,.gaming-cover-art small{position:absolute;bottom:7px;left:7px;color:#fff;background:#161219df;padding:3px 6px;font-size:.63rem;border-radius:5px}
-.gaming-collection-title{margin:24px 0 6px}
+.gaming-compact-copy .btn{margin-top:5px;white-space:nowrap}
+.gaming-compact-photo{position:relative;width:clamp(155px,25vw,218px);min-width:0;background:#251d29;align-self:center;aspect-ratio:1/1;overflow:hidden}
+.gaming-compact-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.gaming-compact-photo small{position:absolute;bottom:5px;left:5px;color:#fff;background:#161219df;padding:2px 5px;font-size:.60rem;border-radius:5px}
+.gaming-collection-title{margin:23px 0 6px}
 .gaming-collection-title h2{margin:0}
 .gaming-collection-note{margin:0 0 14px}
-.gaming-cover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.gaming-cover-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
-.gaming-cover-art{position:relative;aspect-ratio:4/3;width:100%;background:var(--surface-2);overflow:hidden;display:grid;place-items:center}
-.gaming-cover-art img{width:100%;height:100%;object-fit:contain;display:block;padding:8px}
-.gaming-cover-placeholder{background:linear-gradient(140deg,var(--surface-2),var(--surface));font-size:2.5rem}
-.gaming-cover-copy{display:grid;gap:5px;padding:12px;overflow-wrap:anywhere}
-.gaming-cover-copy strong{line-height:1.25}
-.gaming-cover-copy a{color:var(--accent);text-decoration:none;width:fit-content}
-.gaming-cover-copy a:hover{text-decoration:underline}
+.gaming-cover-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;align-items:stretch}
+.gaming-cover-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.gaming-cover-art{position:relative;aspect-ratio:3/4;width:100%;background:var(--surface-2);overflow:hidden;display:grid;place-items:center}
+.gaming-cover-art img{width:100%;height:100%;object-fit:contain;display:block}
+.gaming-cover-placeholder{background:linear-gradient(140deg,var(--surface-2),var(--surface));text-align:center;align-content:center;gap:10px;padding:10px;overflow-wrap:anywhere}
+.gaming-cover-copy{display:flex;flex-direction:column;gap:4px;padding:10px;overflow-wrap:anywhere}
+.gaming-cover-copy strong{line-height:1.28;font-size:.92rem}
 .gaming-cover-credit{margin:14px 0}
+@media(max-width:900px){.gaming-cover-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 @media(max-width:650px){
-  .gaming-compact-hero{min-height:160px;max-height:none;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  .gaming-compact-hero{min-height:145px;grid-template-columns:minmax(0,1fr) auto}
   .gaming-compact-copy{padding:12px 10px;gap:5px}
-  .gaming-compact-copy .gaming-back{font-size:.77rem;min-height:28px}
+  .gaming-compact-copy .gaming-back{font-size:.77rem;min-height:24px}
   .gaming-compact-copy .btn{padding:9px 11px;font-size:.83rem}
-  .gaming-compact-photo img{max-height:180px}
-  .gaming-compact-photo small{bottom:4px;left:4px;font-size:.5rem}
-  .gaming-cover-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .gaming-cover-copy{padding:10px;font-size:.92rem}
-  .gaming-cover-art{aspect-ratio:3/4}
+  .gaming-compact-photo{width:clamp(115px,36vw,180px)}
+  .gaming-compact-photo small{bottom:3px;left:3px;font-size:.48rem}
+  .gaming-cover-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .gaming-cover-copy{padding:8px;gap:3px}
+  .gaming-cover-copy strong{font-size:.82rem}
+  .gaming-cover-copy .small{font-size:.73rem}
 }
+@media(max-width:360px){.gaming-cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

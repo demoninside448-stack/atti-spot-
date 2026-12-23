@@ -30,7 +30,7 @@ export default function Layout({ children }) {
       <main>{children}</main>
       <footer className="footer">
         <div className="container foot-in">
-          <div><b>{BRAND.name}</b><p>{BRAND.tagline}</p><p className="muted">Sample listings are marked Demo. Check each listing for its source.</p><p className="small muted">Map data © OpenStreetMap contributors.</p><details className="small muted"><summary>Restaurant data credits</summary><p>Restaurant data from <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">IndiaRestros</a> where labelled. Individual listing source links open their original records.</p></details></div>
+          <div><b>{BRAND.name}</b><p>{BRAND.tagline}</p><p className="muted">Sample listings are marked Demo. Check each listing for its source.</p><p className="small muted">Map data © OpenStreetMap contributors.</p><details className="small muted"><summary>Restaurant data credits</summary><p>Restaurant data from <a href="https://indiarestros.com/sources" target="_blank" rel="noopener noreferrer">IndiaRestros</a> where labelled. Source links are attribution for original records.</p></details></div>
           <div className="foot-links">
             <label><input type="checkbox" checked={mode==='system'} onChange={e=>setMode(e.target.checked?'system':dark?'dark':'light')}/> Use device theme</label>
             <label><input type="checkbox" checked={offline} onChange={e=>patch({offline:e.target.checked})}/> Low data mode</label><Link to="/review">Local review</Link><Link to="/about">About Us</Link><Link to="/contact">Contact Us</Link>

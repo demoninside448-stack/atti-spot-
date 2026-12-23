@@ -91,16 +91,24 @@ assert.equal(activityInfo('Theatres',example,[],new Date('2026-12-25')).rate,nul
 console.log('20 cafe, theatre and park listing checks passed');
 
 import {examplesFor,collectionFor,displayCover} from './src/directory/gameCatalog.js';
-assert.equal(examplesFor('PS2').length,3);
-assert.equal(examplesFor('PS4').length,4);
-assert.equal(examplesFor('PS5').length,5);
-assert(examplesFor('PS2').every(g=>g.cover.startsWith('https://images.igdb.com/')));
-assert(examplesFor('PS2').every(g=>displayCover(g)===null));
-assert(examplesFor('PS4').every(g=>displayCover(g,true)===g.cover));
-assert(examplesFor('PS5').every(g=>g.publicationAllowed===false));
+assert.deepEqual(['PS2','PS4','PS5'].map(id=>examplesFor(id).length),[8,9,4]);
+assert(examplesFor('PS2').some(g=>g.name==='God of War II'));
+assert(examplesFor('PS4').some(g=>g.name==='WWE 2K25'));
+assert(examplesFor('PS5').some(g=>g.name==='WWE 2K26'));
+assert(examplesFor('PS5').some(g=>g.name==='Cricket 26'));
+assert(examplesFor('PS5').some(g=>g.name==='Grand Theft Auto VI'));
+assert(examplesFor('PS5').find(g=>g.name==='God of War (2018)').note.includes('PS4'));
+for(const id of ['PS2','PS4','PS5']){
+  assert.equal(new Set(examplesFor(id).map(g=>g.name)).size,examplesFor(id).length);
+  assert(examplesFor(id).every(g=>g.source.startsWith('https://www.igdb.com/games/')&&displayCover(g)===g.cover));
+}
 assert(collectionFor({id:'PS2',games:[]}).example);
 assert(!collectionFor({id:'PS2',games:['Grand Theft Auto: San Andreas']}).example);
 assert.equal(collectionFor({id:'PS2',games:['Custom game']}).items[0].cover,null);
-assert.equal(displayCover({cover:'javascript:alert(1)',publicationAllowed:true},true),null);
+assert.equal(displayCover({cover:'javascript:alert(1)'}),null);
 assert(aj.consoles.every(c=>c.games.length===0)); // no fabricated venue inventory
-console.log('12 game cover and example collection checks passed');
+const nehru=manualBusinesses.find(b=>b.id==='nehru-childrens-park-attur');
+assert(nehru&&nehru.primaryCategory==='park'&&nehru.source==='Manual');
+assert(nehru.lat>11.59&&nehru.lat<11.60&&nehru.lng>78.59&&nehru.lng<78.60);
+assert(nehru.entryFee===null&&nehru.openingHours===null&&nehru.verificationStatus==='unverified');
+console.log('21 owner-selected catalogue, reference cover and park checks passed');
