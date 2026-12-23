@@ -39,13 +39,16 @@ for(const mode of ['light','dark']){
     if(url==='/business/qa-cafe')assert(!out.includes('</section>0</div>'),'Stray zero in empty cafe');
     if(url.includes('category=Cafes'))assert(out.includes('gaming-thumbnail')&&out.includes('Illustration'));
     if(url==='/restaurants')assert(!out.includes('additional restaurant records'));
-    if(url==='/business/al-mohideen-biryani-attur'){assert.equal((out.match(/class="restaurant-menu-item/g)||[]).length,27);assert(out.includes('venue-gallery-card')&&out.includes('venue-photos-trigger')&&out.includes('Shop photos coming soon.')&&!out.includes('Menu illustrations')&&out.includes('not actual restaurant photos')&&out.includes('atti-back'));} 
+    if(url==='/business/al-mohideen-biryani-attur'){assert.equal((out.match(/Report incorrect information/g)||[]).length,1);assert.equal((out.match(/class="restaurant-menu-item/g)||[]).length,27);assert(out.includes('venue-gallery-card')&&out.includes('venue-photos-trigger')&&out.includes('Shop photos coming soon.')&&!out.includes('Menu illustrations')&&out.includes('not actual restaurant photos')&&out.includes('atti-back'));} 
     if(url.startsWith('/compare')){assert(out.includes('compare-actions')&&out.includes('atti-back')&&out.includes('class="atti-action"')&&out.includes('favourite-star')&&!out.includes('>Save</button>'));}
     if(url==='/bucket')assert(!out.includes('Saved dishes &amp; places'));
     if(url==='/favourites')assert(out.includes('Tap the star'));
     console.log('PASS',mode,url);
   }
 }
+const detailsSource=readFileSync('src/pages/Details.jsx','utf8');
+assert(detailsSource.includes("<PlaceInfo key={'place-info-'+id}")&&detailsSource.includes("<VenueGallery key={'venue-gallery-'+id}"),'Sidebar sibling keys must be unique across rerenders');
+console.log('PASS unique sidebar card keys');
 const styles=readFileSync('src/components/gaming.css','utf8');
 assert(styles.includes('repeat(5,minmax(0,1fr))')&&styles.includes('repeat(3,minmax(0,1fr))')&&styles.includes('repeat(2,minmax(0,1fr))'));
 console.log('Responsive grid breakpoints present (browser QA separately).');
