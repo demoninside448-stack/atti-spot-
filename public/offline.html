@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaf3">
+<title>Atti Spot — offline</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:#fffaf3;color:#25211f}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+main{max-width:390px;background:white;border:1px solid #e8dfd6;border-radius:18px;padding:26px;text-align:center}
+.pin{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#f55b16;margin:4px 0 12px}
+.pin::before{content:"";background:white;border-radius:50%;width:17px;height:17px}
+h1{font-size:1.5rem;margin:8px 0}p{line-height:1.5;color:#70645c}button{font:inherit;border:0;cursor:pointer;display:inline-block;background:#c34b14;color:white;border-radius:11px;padding:12px 22px;font-weight:700;text-decoration:none}
+@media(prefers-color-scheme:dark){:root{background:#201e1c;color:#fff5eb}main{background:#262422;border-color:#4b443e}p{color:#cfc0b2}button{background:#ffa463;color:#2a1608}}
+</style>
+</head>
+<body><main><span class="pin" aria-hidden="true"></span><h1>You're offline</h1><p>Reconnect to the internet to explore Atti Spot and check the latest local information.</p><button type="button" onclick="window.location.reload()">Try again</button></main></body>
+</html>

@@ -15,3 +15,11 @@ import './visual.css';
 import './model-one.css';
 
 import './trail.css';
+// Standalone install support on production/preview builds. Keeping registration
+// out of development avoids interfering with Vite's live reload.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window.self) {
+  const registerApp = () => navigator.serviceWorker.register('/sw.js', {scope:'/',updateViaCache:'none'})
+    .catch(error => console.warn('Atti Spot app registration failed:', error));
+  if (document.readyState === 'complete') registerApp();
+  else window.addEventListener('load', registerApp, {once:true});
+}
