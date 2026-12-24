@@ -7,13 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 
-
-
-
 import {isGamingPreview} from './directory/gaming.js';
-
-
-
 
 // Route styles stay eager in the original cascade order, so navigation
 // cannot reorder approved visuals as route chunks arrive.

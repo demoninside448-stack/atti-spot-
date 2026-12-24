@@ -4,8 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
 import { byCategories, matches, dietOk, categoryLabels, restaurantFilters, restaurantPageCategories, hangoutTabs, hangoutPageCategories,
-  shoppingFilters, shoppingPageCategories, foodChips, foodPageCategories, groupDishes, sectionOf } from '../directory/index.js';
-import { SearchBar, Chips, Empty, BusinessCard, DishCard, DishFolder } from '../components/Cards.jsx';
+  foodChips, foodPageCategories, groupDishes, sectionOf } from '../directory/index.js';
+import { SearchBar, Chips, Empty, BusinessCard, DishFolder } from '../components/Cards.jsx';
 import PageHero, { ExploreTiles } from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 import { GamingListing } from '../components/Gaming.jsx';

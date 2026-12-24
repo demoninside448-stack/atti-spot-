@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAppLocation } from '../LocationContext.jsx';
 import { useDirectory } from '../DirectoryContext.jsx';
-import { featured, byCategories, hangoutHomeCategories, foodPageCategories, shoppingPageCategories, groupDishes } from '../directory/index.js';
+import { featured, groupDishes } from '../directory/index.js';
 import { BusinessCard, DishFolder } from '../components/Cards.jsx';
 import { ExploreTiles, Scene } from '../components/PageHero.jsx';
 import DataBanner from '../components/DataBanner.jsx';
 
-const cats = [['Biryani', '🍛'], ['South Indian', '🥞'], ['Fast Food', '🍔'], ['Cafes', '☕'], ['Bakery & Sweets', '🥐']];
 const Row = ({ title, to, items, render }) => items.length ? (
   <><div className="sec-h"><h2>{title}</h2><Link to={to}>See all →</Link></div><div className="grid">{items.map(render)}</div></>) : null;
 

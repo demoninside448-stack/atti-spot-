@@ -25,7 +25,6 @@ export const categories = [
   { id: 'hangout-other', label: 'Other Hangout', group: 'fun', icon: '✨' },
 ];
 export const categoryById = Object.fromEntries(categories.map((c) => [c.id, c]));
-export const groupLabels = { food: 'Food & Dining', shopping: 'Shopping & Retail', fun: 'Entertainment & Hangout' };
 export const catsOf = (b) => [b.primaryCategory, ...(b.categoryTags || [])].filter(Boolean);
 export const categoryLabels = (b) => catsOf(b).map((c) => categoryById[c]?.label).filter(Boolean);
 
@@ -50,7 +49,6 @@ export const restaurantFilters = { 'South Indian': ['south-indian'], Biryani: ['
 export const restaurantPageCategories = ['restaurant', 'south-indian', 'biryani', 'meals-mess', 'chinese', 'fast-food', 'cafe'];
 export const hangoutTabs = { Cafes: ['cafe'], Gaming: ['gaming'], Parks: ['park'], Theatres: ['theatre'], Other: ['tourist', 'hangout-other'] };
 export const hangoutPageCategories = Object.values(hangoutTabs).flat();
-export const hangoutHomeCategories = ['gaming', 'park', 'theatre'];
 export const shoppingFilters = { Supermarkets: ['supermarket'], Grocery: ['grocery'], Clothes: ['clothing'], Mobile: ['mobile-shop'], Electronics: ['electronics'], Hardware: ['hardware'], 'Shopping Centres': ['shopping-centre'] };
 export const shoppingPageCategories = Object.values(shoppingFilters).flat();
 export const foodChips = {

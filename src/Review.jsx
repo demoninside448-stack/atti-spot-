@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
 import BackButton from './components/BackButton'
-import {usePlan,Status} from './Planner'
+import {usePlan} from './Planner'
 import {useAppLocation} from './LocationContext'
 import {useDirectory} from './DirectoryContext'
 export function useRecent(b){
@@ -28,21 +28,4 @@ export function Review(){
  <button className="chip" onClick={()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(reports,null,2)],{type:'application/json'}));a.download='corrections.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}>Export reports</button>
  <h2>Listing checks</h2>{manual.map(b=><article key={b.id} className="panel"><Link to={'/business/'+b.id}>{b.name}</Link><p>{b.ownerVerified?'Owner confirmed':'Owner confirmation pending'} · {b.openingHours||'Hours missing'} · {b.images.length} photos</p>
  {dir.dishes.some(d=>d.businessId===b.id)&&<p>{dir.dishes.filter(d=>d.businessId===b.id&&d.price==null).length} prices missing</p>}</article>)}</section>
-}
-
-function LocalMenu({b}){
- const {patch,custom}=usePlan(),{location}=useAppLocation(),[msg,set]=useState('')
- if(b.source==='Demo'||b.locationId!==location.id)return null
- function submit(e){
-  e.preventDefault()
-  const f=new FormData(e.target),name=f.get('dish').trim()
-  if(!name)return
-  const id='local-'+b.id+'-'+name.toLowerCase()
-  const item={businessId:b.id,id,locationId:b.locationId,source:'Personal note',name,price:Number(f.get('cost')),section:f.get('section').trim()||'Other dishes',foodCategory:f.get('section').trim()||'Other dishes',diet:f.get('diet')||null}
-  patch({custom:[item,...custom.filter(x=>x.id!==id)]});set('Saved on this device. Existing plans keep their saved prices.');e.target.reset()
- }
- return <details><summary>My menu notes</summary><p>Personal estimates for comparison. They are not published or verified.</p>
- <form className="notes" onSubmit={submit}><input required maxLength="70" name="dish" placeholder="Dish, e.g. Chicken Biryani"/><input name="section" placeholder="Category, e.g. Biryani" maxLength="45"/><input type="number" name="cost" min="0" max="999999" step=".01" required placeholder="Price ₹ per item"/>
- <select name="diet"><option value="">Diet unknown</option><option value="veg">Veg</option><option value="non-veg">Non-Veg</option></select><button className="btn">Save price note</button></form><p role="status">{msg}</p>
- {custom.filter(d=>d.businessId===b.id).map(d=><div className="tools" key={d.id}>{d.name} · ₹{d.price}<button className="chip" onClick={()=>patch({custom:custom.filter(x=>x.id!==d.id)})}>Remove note</button></div>)}</details>
 }
